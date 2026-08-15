@@ -1,0 +1,20 @@
+{
+  "templates": [
+    {
+      "id": "template-2",
+      "path": "template-2.html",
+      "owner": "portfolio",
+      "assets": "embedded video presets",
+      "status": "complete",
+      "validation": "embedded source references resolved"
+    },
+    {
+      "id": "template-3",
+      "path": "template-3.html",
+      "owner": "portfolio",
+      "assets": "embedded character references",
+      "status": "complete",
+      "validation": "embedded source references resolved"
+    }
+  ]
+}

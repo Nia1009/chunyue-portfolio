@@ -1,0 +1,223 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>通用上传弹窗 - 主体来源 Demo</title>
+<style>
+:root{--bg:#090a0f;--panel:#0f121a;--panel2:#151923;--card:#202635;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--text:#f8fafc;--sub:#a5adba;--muted:#69717d;--accent:#8b5cf6;--accent2:#ec4899;--blue:#38bdf8;--success:#10b981}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:radial-gradient(circle at 20% 0,rgba(139,92,246,.14),transparent 34%),radial-gradient(circle at 90% 90%,rgba(56,189,248,.10),transparent 34%),var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}.stage{min-height:100vh;padding:28px;display:flex;align-items:flex-start;justify-content:center}.prototype-wrap{width:min(1450px,calc(100vw - 32px));display:grid;grid-template-columns:minmax(760px,1fr) 330px;gap:18px;align-items:start}.modal{height:828px;background:linear-gradient(180deg,#0e1118,#0b0e15);border:1px solid rgba(255,255,255,.06);box-shadow:0 28px 90px rgba(0,0,0,.52);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}.spec-panel{height:828px;overflow:auto;border:1px solid rgba(255,255,255,.08);border-radius:16px;background:linear-gradient(180deg,rgba(20,24,35,.94),rgba(11,14,21,.94));box-shadow:0 28px 90px rgba(0,0,0,.36);padding:18px}.spec-panel::-webkit-scrollbar{width:6px}.spec-panel::-webkit-scrollbar-thumb{background:#344155;border-radius:8px}.spec-title{font-size:18px;font-weight:900;margin-bottom:6px}.spec-subtitle{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px}.spec-card{border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.035);padding:13px 13px 12px;margin-bottom:12px}.spec-card h3{font-size:13px;color:#fff;margin-bottom:9px;display:flex;align-items:center;gap:7px}.spec-card h3 span{width:20px;height:20px;border-radius:7px;background:rgba(139,92,246,.18);color:#ddd6fe;display:inline-flex;align-items:center;justify-content:center;font-size:11px}.spec-card ul{list-style:none;display:flex;flex-direction:column;gap:7px}.spec-card li{position:relative;padding-left:13px;color:#aeb8c8;font-size:12px;line-height:1.5}.spec-card li:before{content:"";position:absolute;left:0;top:8px;width:4px;height:4px;border-radius:50%;background:#8b5cf6}.spec-card em{font-style:normal;color:#ddd6fe}.spec-card code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#93c5fd;background:rgba(59,130,246,.12);padding:1px 4px;border-radius:4px}.top{height:58px;padding:0 14px;display:flex;align-items:flex-end;border-bottom:1px solid rgba(255,255,255,.06);gap:28px}.tab{height:58px;display:flex;align-items:center;position:relative;color:var(--sub);font-weight:700;font-size:16px;cursor:pointer}.tab:hover{color:#fff}.tab.active{color:#fff}.tab.active:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--accent),#ff7a18);border-radius:2px}.close{margin-left:auto;align-self:center;color:#8b94a3;font-size:26px;font-weight:200}.body{padding:16px 12px 0;display:flex;flex-direction:column;min-height:0;flex:1}.search{height:40px;border:1px solid rgba(255,255,255,.12);border-radius:8px;background:#171722;color:#d8dee9;display:flex;align-items:center;padding:0 12px;gap:9px;margin-bottom:12px}.search input{flex:1;border:0;outline:0;background:transparent;color:#fff;font-size:14px}.search input::placeholder{color:#6d7280}.subtabs{display:none;align-items:center;gap:10px;margin:0 0 14px}.subtabs.show{display:flex}.subtab{height:32px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--sub);font-weight:700;font-size:13px;cursor:pointer}.subtab.active{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.42);color:#ddd6fe}.tip{margin-left:auto;font-size:12px;color:#818896}.content{min-height:0;flex:1;overflow:auto;padding-right:6px}.content::-webkit-scrollbar{width:6px}.content::-webkit-scrollbar-thumb{background:#344155;border-radius:8px}.masonry{columns:4 190px;column-gap:16px}.tile{break-inside:avoid;position:relative;margin:0 0 16px;border-radius:8px;overflow:hidden;background:var(--card);border:1px solid rgba(255,255,255,.06);cursor:pointer;min-height:160px;transition:.18s ease}.tile:hover{transform:translateY(-2px);border-color:rgba(139,92,246,.46);box-shadow:0 14px 34px rgba(0,0,0,.34)}.tile.selected{border-color:rgba(139,92,246,.9);box-shadow:0 0 0 2px rgba(139,92,246,.28) inset}.tile.upload{height:168px;background:#303746;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#f1f5f9;font-weight:700}.tile.add{height:168px;background:#374256;color:#b8c4d5;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}.plus{font-size:34px;color:#aeb9c9}.art{height:var(--h);background:linear-gradient(135deg,var(--a),var(--b));position:relative}.art:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 65% 28%,rgba(255,255,255,.46),transparent 12%),radial-gradient(circle at 45% 42%,rgba(255,255,255,.24),transparent 18%),linear-gradient(180deg,transparent 55%,rgba(0,0,0,.72))}.avatar:after{content:attr(data-emoji);position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:68px;text-shadow:0 10px 30px rgba(0,0,0,.45)}.label{position:absolute;left:10px;right:10px;bottom:9px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.55)}.badge{position:absolute;left:8px;top:8px;padding:3px 7px;border-radius:999px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.14);font-size:11px;color:#d8dee9}.check{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:none;align-items:center;justify-content:center;font-size:14px}.selected .check{display:flex}.footer{height:80px;border-top:1px solid rgba(255,255,255,.06);background:#10141d;display:flex;align-items:center;justify-content:center}.cancel{width:286px;height:48px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:#161616;color:#fff;font-size:15px;font-weight:800}.note{position:absolute;right:22px;top:74px;width:250px;padding:12px 13px;border-radius:12px;background:rgba(15,18,26,.92);border:1px solid rgba(139,92,246,.38);box-shadow:0 18px 48px rgba(0,0,0,.34);font-size:12px;color:#cfd6e2;line-height:1.55}.note strong{display:block;color:#fff;margin-bottom:3px}.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;background:rgba(17,24,39,.94);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:11px 18px;font-size:13px;box-shadow:0 16px 42px rgba(0,0,0,.4);transition:.18s}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}.empty{height:420px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted);gap:10px}.empty button{height:34px;padding:0 16px;border:0;border-radius:999px;background:rgba(139,92,246,.18);color:#ddd6fe;font-weight:700}@media(max-width:1180px){.prototype-wrap{grid-template-columns:1fr}.spec-panel{height:auto}.stage{padding:18px}.modal{height:760px}.masonry{columns:3 180px}}
+</style>
+
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    <style data-prd-reviewer="style">
+      mark[data-prd-thread-id] {
+        background: rgba(110, 63, 243, 0.14);
+        border-bottom: 2px solid #6E3FF3;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+      h1 mark[data-prd-thread-id],
+      h2 mark[data-prd-thread-id],
+      h3 mark[data-prd-thread-id],
+      h4 mark[data-prd-thread-id] {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        border-radius: 0;
+      }
+      .prd-reviewer-selection-pop {
+        position: fixed;
+        display: none;
+        z-index: 2147483647;
+        transform: translate(-50%, calc(-100% - 10px));
+        background: #15151A;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.36);
+        padding: 6px;
+        font: 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      .prd-reviewer-selection-pop button {
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #6E3FF3 0%, #E948C5 100%);
+        padding: 7px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+<body>
+<div class="stage">
+<div class="prototype-wrap">
+  <section class="modal">
+    <div class="top">
+      <div class="tab active" data-source="upload" onclick="setSource('upload')">上传图片</div>
+      <div class="tab" data-source="works" onclick="setSource('works')">个人作品</div>
+      <div class="tab" data-source="subject" onclick="setSource('subject')">主体</div>
+      <div class="close">×</div>
+    </div>
+    <div class="body">
+      <div id="subtabs" class="subtabs">
+        <button class="subtab active" data-sub="mine" onclick="setSub('mine')">我的</button>
+        <button class="subtab" data-sub="official" onclick="setSub('official')">官方</button>
+        <button class="subtab" data-sub="community" onclick="setSub('community')">社区</button>
+        <div class="tip">主体下复用主体库三个 tab</div>
+      </div>
+      <div class="search"><span>⌕</span><input id="search" placeholder="搜索" oninput="render()"></div>
+      <div id="content" class="content"></div>
+    </div>
+    <div class="footer"><button class="cancel" onclick="toast('取消选择，关闭弹窗')">取消</button></div>
+    <div id="note" class="note"><strong>新增规则</strong>一级 tab 新增「主体」；进入后展示「我的 / 官方 / 社区」二级 tab，并取主体库数据。</div>
+  </section>
+  <aside class="spec-panel">
+    <div class="spec-title">需求说明</div>
+    <div class="spec-subtitle">通用上传弹窗新增「主体」数据来源，主体数据取现有主体库。</div>
+    <div class="spec-card">
+      <h3><span>1</span>入口范围</h3>
+      <ul>
+        <li>顶部一级 tab 新增 <em>主体</em>，与上传图片、个人作品同级。</li>
+        <li>是否展示主体来源由调用方配置，纯图片场景不应默认展示。</li>
+        <li>切换一级 tab 不关闭弹窗，保留当前弹窗上下文。</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h3><span>2</span>主体页层级</h3>
+      <ul>
+        <li>主体下复用主体库三个二级 tab：<em>我的 / 官方 / 社区</em>。</li>
+        <li>层级固定为：一级 tab → 二级 tab → <em>搜索栏</em> → 主体列表。</li>
+        <li>进入主体来源默认选中 <em>我的</em>。</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h3><span>3</span>数据与列表</h3>
+      <ul>
+        <li>数据、排序、分页、权限、空态、失败态均复用主体库现有规则。</li>
+        <li>我的 tab 保留 <em>添加主体</em> 卡片，官方 / 社区不展示添加入口。</li>
+        <li>搜索只作用于当前二级 tab，不跨我的 / 官方 / 社区混搜。</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h3><span>4</span>选择回填</h3>
+      <ul>
+        <li>点击主体卡片后单选回填，并关闭通用上传弹窗。</li>
+        <li>回填需保留 <code>subject_id</code>、<code>subject_name</code>、<code>cover_url</code>、<code>subject_origin</code>。</li>
+        <li>不要只回填封面图，否则会丢失主体语义。</li>
+      </ul>
+    </div>
+    <div class="spec-card">
+      <h3><span>?</span>待确认</h3>
+      <ul>
+        <li>添加主体成功后是否自动选中并回填，当前建议自动回填。</li>
+        <li>只支持图片资产的业务位是否允许提交 <code>subject_id</code>。</li>
+        <li>官方 / 社区主体是否存在地区、NSFW 或权限限制，弹窗直接复用主体库结论。</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+const state={source:'upload',sub:'mine',selected:null,queries:{upload:'',works:'',subject:''}};
+const palettes=[['#334155','#0f172a'],['#7c2d12','#f59e0b'],['#1e3a8a','#38bdf8'],['#581c87','#ec4899'],['#064e3b','#34d399'],['#312e81','#818cf8'],['#713f12','#fde68a'],['#111827','#f472b6'],['#082f49','#22d3ee'],['#4c1d95','#c084fc'],['#164e63','#67e8f9'],['#3f1d1d','#fb7185']];
+const subjects={mine:[['添加主体','+',168],['百合','🌸',330],['眼镜男','👨‍🏫',250],['冰冷的','❄️',278],['十七','🐱',210],['兔子','🐰',270],['菲佣','🧹',230],['列侬','🖤',255],['瑞茜','🎀',300],['翼虹龙','🐉',230],['南宫羽','🪽',245],['爱荷','🌷',252],['千寻','🧝',220],['星系','🌌',268]],official:[['赛博少女','🤖',318],['幻想骑士','🛡️',260],['精灵法师','🧙‍♀️',290],['未来偶像','🎤',235],['机甲猫','🐾',250],['古风剑客','⚔️',312],['星际旅人','🚀',275],['校园女主','📚',245]],community:[['白发画师','🎨',280],['海边少年','🌊',240],['玫瑰王子','🌹',300],['咖啡店员','☕',220],['龙角少女','🐲',260],['雨夜侦探','🕵️',310],['粉发偶像','💗',250],['森林守望','🦌',270]]};
+const works=[['个人作品 A','🖼️',210],['个人作品 B','🌅',300],['个人作品 C','🏙️',260],['个人作品 D','🌲',230],['个人作品 E','🎭',320],['个人作品 F','🧊',245],['个人作品 G','🌌',275],['个人作品 H','🐶',220]];
+function setSource(source){state.queries[state.source]=document.getElementById('search').value;state.source=source;document.getElementById('search').value=state.queries[source]||'';document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.source===source));document.getElementById('subtabs').classList.toggle('show',source==='subject');document.getElementById('note').innerHTML=source==='subject'?'<strong>主体来源</strong>层级为：主体二级 tab → 搜索栏 → 主体列表。':'<strong>原有来源</strong>上传图片 / 个人作品逻辑保持不变。';render()}
+function setSub(sub){state.sub=sub;document.querySelectorAll('.subtab').forEach(t=>t.classList.toggle('active',t.dataset.sub===sub));render()}
+function render(){const content=document.getElementById('content');const q=document.getElementById('search').value.trim().toLowerCase();if(state.source==='upload'){content.innerHTML='<div class="masonry"><div class="tile upload" onclick="toast(\'打开本地文件选择器\')"><div>↥</div><div>本地上传</div></div>'+works.map(tileHtml).join('')+'</div>';return}if(state.source==='works'){const list=works.filter(i=>!q||i[0].toLowerCase().includes(q));content.innerHTML=list.length?'<div class="masonry">'+list.map(tileHtml).join('')+'</div>':'<div class="empty">未找到相关个人作品</div>';return}const raw=subjects[state.sub];const list=raw.filter((i,idx)=>idx===0&&state.sub==='mine'||!q||i[0].toLowerCase().includes(q));if(!list.length){content.innerHTML='<div class="empty"><div>未找到相关主体</div>'+(state.sub==='mine'?'<button onclick="toast(\'打开现有主体创建流程\')">添加主体</button>':'')+'</div>';return}content.innerHTML='<div class="masonry">'+list.map((item,idx)=>subjectTileHtml(item,idx)).join('')+'</div>'}
+function tileHtml(item,idx){const p=palettes[idx%palettes.length];return `<div class="tile" onclick="toast('选择图片：${item[0]}')"><div class="art avatar" data-emoji="${item[1]}" style="--h:${item[2]}px;--a:${p[0]};--b:${p[1]}"><span class="badge">图片</span><div class="label">${item[0]}</div></div></div>`}
+function subjectTileHtml(item,idx){if(state.sub==='mine'&&idx===0)return `<div class="tile add" onclick="toast('打开现有主体创建流程')"><div class="plus">＋</div><div>添加主体</div></div>`;const p=palettes[(idx+3)%palettes.length];const id=state.sub+'-'+item[0];return `<div class="tile ${state.selected===id?'selected':''}" onclick="pickSubject('${id}','${item[0]}')"><div class="art avatar" data-emoji="${item[1]}" style="--h:${item[2]}px;--a:${p[0]};--b:${p[1]}"><span class="badge">${state.sub==='mine'?'我的':state.sub==='official'?'官方':'社区'}</span><span class="check">✓</span><div class="label">${item[0]}</div></div></div>`}
+function pickSubject(id,name){state.selected=id;render();toast('已选择主体：'+name+'，回填 source_type=subject')}
+function toast(text){const el=document.getElementById('toast');el.textContent=text;el.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.remove('show'),2200)}
+render();
+</script>
+
+
+
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    <script data-prd-reviewer="config">
+      window.__PRD_REVIEWER_CONFIG__ = { prdId: 24 };
+    </script>
+    <script data-prd-reviewer="script" src="/js/prd-reviewer.js"></script>
+  </body></html>

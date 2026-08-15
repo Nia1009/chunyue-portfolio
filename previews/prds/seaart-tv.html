@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SeaArt TV 核心体验优化 PRD</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+  body{font-family:"PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;background:#f3f4f6;color:#202124;line-height:1.65;min-height:100vh}
+  button,input{font:inherit}.header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-bottom:1px solid #e7e8ec;padding:18px 28px;display:flex;align-items:center;justify-content:space-between}
+  .header h1{font-size:20px}.meta{font-size:12px;color:#777b87;margin-top:3px}.tags{display:flex;gap:8px;flex-wrap:wrap}.tag{padding:4px 10px;border-radius:99px;font-size:12px;background:#e8efff;color:#315bb5}.tag.warn{background:#fff2d6;color:#9c6500}.tag.dark{background:#292b31;color:#fff}
+  .tabs{position:sticky;top:77px;z-index:45;background:#fff;border-bottom:1px solid #e7e8ec;padding:0 28px;display:flex;gap:4px;overflow:auto}.tab{border:0;background:transparent;padding:14px 18px;color:#737784;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}.tab.active{color:#315ee7;border-bottom-color:#315ee7;font-weight:650}
+  main{max-width:1480px;margin:auto;padding:28px}.page{display:none}.page.active{display:block}.hero{background:linear-gradient(135deg,#11131a,#262a38);color:#fff;border-radius:22px;padding:34px;margin-bottom:22px;box-shadow:0 16px 50px rgba(30,33,47,.18)}
+  .hero-kicker{font-size:12px;color:#aeb8d5;letter-spacing:.12em}.hero h2{font-size:30px;line-height:1.25;margin:8px 0 12px;max-width:780px}.hero p{max-width:900px;color:#cbd0de;font-size:15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:#fff;border:1px solid #e6e7eb;border-radius:16px;padding:22px;box-shadow:0 3px 12px rgba(35,37,45,.04)}
+  .card h3{font-size:16px;margin-bottom:10px}.card p,.card li{font-size:14px;color:#565b67}.card ul{padding-left:19px}.card li+li{margin-top:7px}.full{grid-column:1/-1}.summary-table{width:100%;border-collapse:collapse;font-size:13px}.summary-table th{background:#f6f7f9;color:#767b87;text-align:left;padding:11px;border-bottom:1px solid #e5e7eb}.summary-table td{padding:12px 11px;border-bottom:1px solid #edf0f3;vertical-align:top}.status{display:inline-flex;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:650}.status.miss{background:#fee8e7;color:#b33b35}.status.part{background:#fff1d2;color:#946000}.status.keep{background:#e4f6e9;color:#26703a}.scope-row{display:flex;gap:10px;flex-wrap:wrap}.scope{padding:8px 12px;border-radius:10px;background:#f5f6f8;font-size:13px}.split{display:grid;grid-template-columns:minmax(720px,1.65fr) minmax(320px,.7fr);gap:20px;align-items:start}.mock-shell{background:#0d0f14;border-radius:18px;min-height:690px;overflow:hidden;border:1px solid #252833;box-shadow:0 18px 45px rgba(15,17,25,.2);color:#e9eaf0;position:relative}
+  .mock-top{height:58px;border-bottom:1px solid #272a34;background:#15171e;display:flex;align-items:center;justify-content:space-between;padding:0 16px}.brand{font-weight:750}.project-chip{display:flex;align-items:center;gap:8px;background:#22252e;border:1px solid #343844;border-radius:10px;padding:7px 11px;cursor:pointer;color:#fff}.top-actions{display:flex;gap:8px}.round{width:34px;height:34px;border-radius:10px;background:#242731;display:grid;place-items:center;color:#cdd1dc}
+  .canvas{position:relative;height:632px;overflow:hidden;background-color:#101218;background-image:radial-gradient(#2a2d37 1px,transparent 1px);background-size:22px 22px}.node{position:absolute;background:#1b1e27;border:1px solid #373b49;border-radius:14px;box-shadow:0 12px 28px rgba(0,0,0,.25);overflow:hidden}.node.selected{outline:2px solid #6e8cff;border-color:#7892ff}.node-head{display:flex;justify-content:space-between;padding:10px 12px;background:#242732;font-size:12px}.node-preview{height:138px;background:linear-gradient(135deg,#19264c,#742f76 52%,#142234);display:grid;place-items:center;color:#dce3ff;font-size:13px;position:relative}.node-preview.video::after{content:"▶";width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center}.node-body{padding:10px 12px}.node-label{font-size:12px;color:#9da4b4}.node-value{font-size:13px;margin-top:3px}.node-cost{font-size:11px;color:#8d94a4;margin-top:8px}.connector{position:absolute;width:10px;height:10px;border-radius:50%;background:#6f8bff;border:2px solid #15171d}.connector.left{left:-6px;top:48%}.connector.right{right:-6px;top:48%}.edge{position:absolute;height:2px;background:#657de5;transform-origin:left center;opacity:.85}.edge::after{content:"";position:absolute;right:-2px;top:-3px;border-left:7px solid #657de5;border-top:4px solid transparent;border-bottom:4px solid transparent}
+  .bottom-tools{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;background:#1d2029;border:1px solid #393d49;border-radius:13px;padding:7px}.tool{width:36px;height:34px;border:0;border-radius:9px;background:#292d37;color:#d8dbe5;cursor:pointer}.tool.active{background:#526fe8;color:#fff}.left-tools{position:absolute;bottom:16px;left:16px;display:flex;gap:7px}.zoom{padding:7px 10px;background:#1d2029;border:1px solid #393d49;border-radius:10px;font-size:12px}.video-sound{position:absolute;right:7px;bottom:7px;z-index:4;width:28px;height:28px;border:1px solid rgba(255,255,255,.18);background:rgba(12,14,19,.78);color:#fff;border-radius:8px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px)}.video-sound:hover{background:rgba(35,39,49,.95)}.generated-sound{display:none}
+  .panel{position:absolute;right:18px;top:76px;width:335px;background:#171a22;border:1px solid #353946;border-radius:15px;box-shadow:0 18px 50px rgba(0,0,0,.35);overflow:hidden}.panel-head{display:flex;justify-content:space-between;padding:13px 15px;border-bottom:1px solid #30333d}.panel-content{padding:14px}.label{font-size:11px;color:#9299aa;margin-bottom:7px}.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid #3b404d;background:#222630;color:#d8dbe4;padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer}.chip.active{border-color:#7390ff;background:#2b3969;color:#fff}.prompt{margin-top:13px;border:1px solid #3a3e49;background:#11141a;border-radius:10px;padding:10px;font-size:12px;color:#aeb5c5;min-height:70px}.generate{width:100%;margin-top:14px;border:0;border-radius:10px;padding:10px;background:#eef1ff;color:#18204a;font-weight:700;cursor:pointer}.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.result{height:105px;border-radius:10px;background:linear-gradient(135deg,#21325c,#763c76);border:2px solid transparent;position:relative;cursor:pointer;overflow:hidden}.result.active{border-color:#89a1ff}.result.fail{background:#2a2427;color:#e99898;display:grid;place-items:center;font-size:11px}.result-badge{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.62);padding:2px 6px;border-radius:99px;font-size:10px}.cover{position:absolute;left:6px;bottom:6px;border:0;background:rgba(0,0,0,.68);color:#fff;padding:4px 7px;border-radius:7px;font-size:10px;cursor:pointer}.cover.on{background:#5f78e7}.result-main{font-size:12px;margin:10px 0 8px;color:#bfc5d4}.batch-line{font-size:11px;color:#9198aa;display:flex;justify-content:space-between;margin-top:9px}.note-col{display:flex;flex-direction:column;gap:12px;position:sticky;top:132px}.rule{background:#fff;border:1px solid #e6e8ed;border-radius:14px;padding:16px}.rule h4{font-size:14px;margin-bottom:7px}.rule p,.rule li{font-size:13px;color:#5d626e}.rule ul{padding-left:18px}.rule li+li{margin-top:5px}.rule.accent{border-color:#cdd7ff;background:#f7f9ff}.section-title{margin:0 0 16px}.section-title h2{font-size:23px}.section-title p{font-size:14px;color:#6d7280;margin-top:4px}.prototype-label{position:absolute;top:12px;left:12px;padding:4px 9px;background:rgba(0,0,0,.55);border-radius:99px;font-size:10px;z-index:5}
+  .multi-select-frame{position:absolute;left:55px;top:112px;width:292px;height:475px;border:1px dashed #a7aab2;border-radius:10px;background:rgba(255,255,255,.025)}.multi-select-frame.grouped{border-style:solid;border-color:#7188eb;background:rgba(77,103,210,.08)}.selection-toolbar{position:absolute;top:-50px;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#24262c;border:1px solid #42454e;border-radius:13px;padding:5px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.28)}.selection-toolbar button{border:0;background:transparent;color:#e8e9ed;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:11px}.selection-toolbar button:hover,.selection-toolbar button.active{background:#373a43}.selection-add{position:absolute;right:-16px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:1px solid #686d78;background:#f0f1f5;color:#20232a;font-size:22px;line-height:1;display:grid;place-items:center;cursor:crosshair;z-index:14;box-shadow:0 6px 18px rgba(0,0,0,.35)}.source-card{position:absolute;left:24px;width:242px;background:#1c1e24;border:1px solid #3a3d46;border-radius:10px;padding:9px}.source-card .source-head{font-size:10px;color:#b8bdc8;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.source-thumb{height:105px;border-radius:7px;background:linear-gradient(145deg,#1b3156,#a32d63 56%,#192a47);display:grid;place-items:center;font-size:11px;color:#dfe4f4}.source-card:nth-of-type(2) .source-thumb{background:linear-gradient(145deg,#183249,#663269 55%,#161f34)}.source-card:nth-of-type(3) .source-thumb{background:linear-gradient(145deg,#132f42,#245a72 55%,#222447)}.source-port{position:absolute;right:-14px;top:50%;width:9px;height:9px;border-radius:50%;background:#1c1e24;border:1px solid #7c818d}.connection-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}.connection-path{fill:none;stroke:#8d97ad;stroke-width:1.2;opacity:.85}.connection-path.live{stroke:#8ca8ff;stroke-width:1.6}.reference-menu{position:absolute;width:220px;background:#292b31;border:1px solid #444750;border-radius:14px;padding:9px;box-shadow:0 18px 45px rgba(0,0,0,.45);display:none;z-index:16}.reference-menu.show{display:block}.reference-menu-title{padding:5px 7px 8px;font-size:11px;color:#c1c4cd;display:flex;justify-content:space-between;align-items:center;gap:8px}.reference-menu-title small{color:#8795bd;font-size:10px}.reference-option{width:100%;border:0;background:transparent;color:#eceef3;padding:8px 9px;border-radius:8px;display:flex;align-items:center;gap:9px;cursor:pointer;text-align:left;font-size:12px}.reference-option:hover{background:#3a3d45}.reference-option small{margin-left:auto;font-size:10px;color:#93a8ff}.reference-option.disabled{color:#666a72;cursor:not-allowed}.reference-option.disabled small{color:#6b6f78}.reference-icon{width:18px;text-align:center}.reference-node{position:absolute;left:485px;top:175px;width:325px;display:none;z-index:8}.reference-node.show{display:block}.reference-node .node-preview{height:auto;min-height:190px;display:block;padding:12px;background:#22242a}.reference-pills{display:flex;gap:7px;margin-bottom:12px}.reference-pill{width:48px;height:48px;border-radius:8px;background:linear-gradient(145deg,#203c6b,#b03162);border:1px solid #707582;position:relative}.reference-pill:nth-child(2){background:linear-gradient(145deg,#28366a,#71346d)}.reference-pill:nth-child(3){background:linear-gradient(145deg,#173b55,#275d75)}.reference-pill::before{content:attr(data-index);position:absolute;top:3px;left:4px;font-size:9px;background:#0a0b0e;color:#fff;border-radius:50%;width:15px;height:15px;display:grid;place-items:center}.reference-prompt{height:78px;border-top:1px solid #383b43;padding-top:10px;color:#8f95a3;font-size:11px}.reference-meta{display:flex;justify-content:space-between;align-items:center;color:#b9bec9;font-size:10px;margin-top:10px}.reference-send{width:28px;height:28px;border:0;border-radius:50%;background:#f5f6fa;color:#15171d;cursor:pointer}.toast{position:absolute;top:76px;left:50%;transform:translateX(-50%);background:#f3f6ff;color:#263a82;border-radius:10px;padding:8px 13px;font-size:12px;display:none;z-index:20}.toast.show{display:block}.layout-confirm{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);background:#f7f8fb;color:#292d39;border-radius:12px;padding:10px 12px;display:none;align-items:center;gap:10px;box-shadow:0 12px 30px rgba(0,0,0,.25);font-size:12px;z-index:32;pointer-events:auto;white-space:nowrap}.layout-confirm.show{display:flex}.layout-confirm.show button{position:relative;z-index:1}.layout-confirm button{border:0;border-radius:8px;padding:6px 11px;cursor:pointer}.restore{background:#e7e9ef}.keep{background:#263e9c;color:#fff}
+  .output-node{position:absolute;width:270px;color:#dfe2e9;z-index:8}.output-title{font-size:11px;color:#aeb3bf;margin-bottom:6px}.output-preview{height:165px;background:#25272c;border:1px solid #4a4d56;border-radius:6px;position:relative;display:grid;place-items:center;color:#777c87}.output-preview::after{content:"▶";font-size:28px;color:#626771}.generator-panel{position:absolute;width:650px;min-height:220px;background:#24262b;border:1px solid #41444d;border-radius:17px;padding:13px 15px;color:#e4e6eb;box-shadow:0 16px 38px rgba(0,0,0,.38);z-index:9}.generator-tools{display:flex;gap:8px;align-items:center;margin-bottom:12px}.generator-tool{border:0;background:#303238;color:#c8cbd3;border-radius:8px;padding:5px 8px;font-size:10px}.generator-tool:first-child{color:#e9ebef}.generator-expand{margin-left:auto;color:#969ba7}.generator-refs{display:flex;gap:7px;margin-bottom:12px}.generator-ref{width:46px;height:46px;border-radius:8px;border:1px solid #686d78;background:linear-gradient(145deg,#203c6b,#a62c62);position:relative}.generator-ref:nth-child(2){background:linear-gradient(145deg,#2b376b,#74366f)}.generator-ref:nth-child(3){background:linear-gradient(145deg,#193f57,#28647a)}.generator-ref::before{content:attr(data-index);position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#090a0d;color:#fff;font-size:8px;display:grid;place-items:center}.generator-prompt{min-height:63px;color:#8e939e;font-size:12px;padding:4px 1px}.generator-footer{display:flex;align-items:center;gap:11px;font-size:10px;color:#c5c8d0;border-top:1px solid #383b43;padding-top:11px}.generator-footer .spacer{flex:1}.generator-setting{border:0;background:transparent;color:#d9dce2;cursor:pointer;padding:4px 6px;border-radius:7px}.generator-setting:hover,.generator-setting.active{background:#353840}.generator-send{width:33px;height:33px;border:0;border-radius:50%;background:#f1f2f5;color:#17191e;font-size:17px;cursor:pointer}.panel-port{position:absolute;width:9px;height:9px;border-radius:50%;background:#202228;border:1px solid #7b808c}.panel-port.left{left:-5px;top:50%}.panel-port.top{top:-5px;left:52%}.settings-popover{position:absolute;width:340px;background:#2a2c31;border:1px solid #454850;border-radius:14px;padding:13px;box-shadow:0 18px 45px rgba(0,0,0,.48);z-index:18;display:none}.settings-popover.show{display:block}.setting-label{font-size:11px;color:#aeb2bc;margin:9px 0 7px}.setting-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.setting-grid.quality{grid-template-columns:repeat(4,1fr)}.setting-grid.count{grid-template-columns:repeat(4,1fr)}.setting-choice{border:1px solid #484c55;background:#2d2f35;color:#9fa4af;border-radius:9px;padding:9px 5px;font-size:10px;cursor:pointer}.setting-choice.active{border-color:#f0f1f5;color:#fff;background:#3a3d44}.duration-row{display:flex;align-items:center;gap:8px}.duration-track{height:4px;background:#444852;border-radius:99px;flex:1}.duration-track::before{content:"";display:block;width:18%;height:100%;background:#4ca1ff;border-radius:99px}.duration-value{background:#35383f;border-radius:7px;padding:4px 15px;font-size:10px}.audio-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px}.multi-result-node{position:absolute;width:255px;background:#202227;border:1px solid #3e4149;border-radius:9px;padding:8px;color:#e2e4e9;z-index:10;transition:.25s}.multi-result-node.expanded{left:135px!important;top:55px!important;width:550px;height:520px}.multi-result-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#aeb3bd;margin-bottom:7px}.result-collapse-view{position:relative}.result-stack-preview{height:205px;border-radius:7px;background:linear-gradient(145deg,#2b376a,#b52c5f 55%,#1c2d54);display:grid;grid-template-columns:1fr 1fr;gap:2px;overflow:hidden;position:relative}.stack-cell{background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(0,0,0,.15));border:1px solid rgba(255,255,255,.06)}.stack-cell.failed-preview{background:linear-gradient(145deg,rgba(106,39,47,.9),rgba(61,18,23,.9));border-color:rgba(228,145,154,.38)}.stack-layer{position:absolute;inset:10px -8px -8px 10px;border:1px solid #575b65;border-radius:8px;z-index:-1;background:#181a1f}.result-expand-btn{position:absolute;top:8px;right:8px;border:0;background:rgba(10,11,14,.82);color:#fff;border-radius:7px;padding:5px 7px;font-size:9px;cursor:pointer}.result-expanded-view{display:none;height:470px}.multi-result-node.expanded .result-collapse-view{display:none}.multi-result-node.expanded .result-expanded-view{display:block}.expanded-actions{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.collapse-results{border:0;background:#34373e;color:#fff;border-radius:7px;padding:5px 9px;font-size:10px;cursor:pointer}.image-result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;height:430px}.image-tile{position:relative;border-radius:6px;background:linear-gradient(145deg,#283b6a,#b42b5f 58%,#1f2c50);overflow:hidden;border:2px solid transparent}.image-tile:nth-child(2){background:linear-gradient(145deg,#42316e,#be3155,#202a4d)}.image-tile:nth-child(3){background:linear-gradient(145deg,#1f3b61,#8e2f65,#2b2649)}.image-tile:nth-child(4){background:linear-gradient(145deg,#263b69,#d44364,#1c2b4e)}.image-tile.main{border-color:#7da0ff}.tile-actions{position:absolute;right:5px;top:5px;display:flex;gap:4px}.tile-actions button{border:0;background:rgba(8,9,12,.78);color:#fff;border-radius:5px;padding:3px 5px;font-size:8px;cursor:pointer}.main-label{position:absolute;left:5px;top:5px;background:#6380e8;color:#fff;border-radius:5px;padding:3px 5px;font-size:8px}.flow-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}.flow-svg path{fill:none;stroke:#8095c9;stroke-width:1.4}
+  .generated-panel,.generated-output{display:none}.generated-panel.show,.generated-output.show{display:block}.panel-port.bottom{bottom:-5px;top:auto;left:50%}.project-source{width:190px}.project-source .source-thumb{height:78px}.project-generator{width:520px;min-height:205px}.project-output{width:235px}.project-output .output-preview{height:135px}
+  .project-top{justify-content:space-between;position:relative;z-index:30}.project-root{position:relative}.project-chip.primary{height:48px;min-width:280px;border-radius:17px;padding:0 15px;background:#202126;border-color:#35363c;gap:12px}.project-logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(145deg,#effcff,#8fdcff 52%,#b9a8ff);color:#17191f;font-weight:900}.project-arrow{color:#a7aab4;font-size:14px}.project-divider{width:1px;height:24px;background:#3a3b42;margin:0 2px}.project-title{font-size:15px;font-weight:650;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.project-menu{position:absolute;top:58px;left:0;width:270px;background:#090a0d;border:1px solid #2b2d33;border-radius:15px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:none;z-index:35}.project-menu.show{display:block}.menu-row{width:100%;min-height:46px;border:0;background:transparent;color:#f1f2f5;border-radius:12px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;text-align:left;cursor:pointer}.menu-row:hover,.menu-row.active{background:#26272b}.menu-row.disabled{color:#5d6068;cursor:not-allowed}.menu-divider{height:1px;background:#292b31;margin:8px 0}.menu-switch{display:flex;align-items:center;gap:9px;color:#898c95}.switch-track{width:35px;height:20px;border-radius:99px;background:#555860;padding:2px}.switch-track::before{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#050608}.project-submenu{position:absolute;left:calc(100% + 10px);top:52px;width:310px;max-height:430px;background:#111319;border:1px solid #353842;border-radius:15px;box-shadow:0 18px 50px rgba(0,0,0,.55);display:none;overflow:hidden}.project-submenu.show{display:flex;flex-direction:column}.submenu-head{padding:14px 14px 8px;font-size:13px;font-weight:650}.menu-title{font-size:10px;color:#7f8799;padding:5px 14px}.project-list{overflow-y:auto;padding:0 8px 10px;scrollbar-width:thin;scrollbar-color:#4a4e5a transparent}.project-item{width:100%;border:0;background:transparent;color:#eef0f5;display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:9px;cursor:pointer;font-size:12px;text-align:left}.project-item:hover,.project-item.current{background:#292d38}.project-item small{color:#858c9e;margin-left:10px}.new-project{position:sticky;top:0;background:#1b1e27;color:#aebcff;margin-bottom:4px}.project-empty{display:none;color:#777d8b;font-size:12px;padding:18px 10px;text-align:center}
+
+
+  .flow-card{position:absolute;width:145px;height:72px;padding:8px 9px;background:#1d2027;border:1px solid #3b3f49;border-radius:10px;color:#e4e7ee;z-index:8;box-shadow:0 8px 20px rgba(0,0,0,.22)}.flow-card-head{display:flex;align-items:center;justify-content:space-between;font-size:9px;color:#9da4b4;margin-bottom:7px}.flow-card-head small{font-size:8px;color:#718df4}.flow-card-body{display:flex;align-items:center;gap:8px;min-width:0}.flow-card-body>span:last-child{display:flex;flex-direction:column;min-width:0}.flow-card-body b{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.flow-card-body small{font-size:8px;color:#858c9c;margin-top:2px}.flow-thumb{width:34px;height:30px;flex:0 0 auto;border-radius:6px;background:linear-gradient(145deg,#23375f,#ab3566)}.flow-card.image .flow-thumb{background:linear-gradient(145deg,#27406f,#c34870)}.flow-card.video .flow-thumb{background:linear-gradient(145deg,#1c4c68,#377db0);position:relative}.flow-card.video .flow-thumb::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:9px;color:#d9ecff}.flow-card.merge{border-color:#6977a8;background:#222632}.flow-card.merge .flow-thumb{background:linear-gradient(145deg,#4d3a70,#6d7cd0)}.flow-card.loose{border-style:dashed;border-color:#555963;background:#191b21}.flow-card.loose .flow-card-head small{color:#818691}.flow-card.loose .flow-thumb{filter:saturate(.35)}.flow-port{position:absolute;width:8px;height:8px;border-radius:50%;top:50%;transform:translateY(-50%);background:#17191e;border:1px solid #8490ae}.flow-port.in{left:-5px}.flow-port.out{right:-5px}.layout-edges{z-index:3}.layout-edges path{stroke:#7184b4;stroke-width:1.25;opacity:.78;transition:opacity .2s}.layout-previewing .layout-edges path{stroke:#8da7ef;opacity:.95}.layout-previewing .flow-card{box-shadow:0 9px 24px rgba(43,66,135,.2)}
+  .generation-pair{display:contents}.submenu-head{display:flex;align-items:center;justify-content:space-between}.submenu-head small{font-size:10px;color:#7f8799;font-weight:500}.project-info{display:flex;align-items:center;gap:9px;min-width:0}.project-info>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.project-thumb{width:30px;height:24px;flex:0 0 auto;border-radius:6px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(145deg,#21345d,#b63763)}.project-thumb.thumb-2{background:linear-gradient(145deg,#694322,#d69a45)}.project-thumb.thumb-3{background:linear-gradient(145deg,#24536d,#33a5a6)}.project-thumb.thumb-4{background:linear-gradient(145deg,#48306c,#b75fa0)}.project-thumb.thumb-5{background:linear-gradient(145deg,#23355b,#5c79c8)}.view-all-projects{border-top:1px solid #292c34;margin-top:4px;border-radius:0 0 9px 9px}.result-stack-preview{transition:grid-template-columns .22s ease}.multi-result-node.count-1 .result-stack-preview{grid-template-columns:1fr}.multi-result-node.count-2 .result-stack-preview{grid-template-columns:repeat(2,1fr)}.multi-result-node.count-3 .result-stack-preview,.multi-result-node.count-4 .result-stack-preview,.multi-result-node.count-5 .result-stack-preview,.multi-result-node.count-6 .result-stack-preview,.multi-result-node.count-7 .result-stack-preview,.multi-result-node.count-8 .result-stack-preview{grid-template-columns:repeat(2,1fr)}.multi-result-node.count-1 .stack-cell[data-image]:not([data-image="1"]),.multi-result-node.count-2 .stack-cell[data-image="3"],.multi-result-node.count-2 .stack-cell[data-image="4"]{display:none}.multi-result-node.count-3 .stack-cell[data-image="4"]{display:none}.multi-result-node.count-1 .stack-layer,.multi-result-node.count-1 .stack-layer-second{display:none}.multi-result-node.count-2 .stack-layer-second{display:none}.stack-layer-second{inset:18px -14px -14px 18px;z-index:-2;opacity:.7}.batch-status{display:none;margin-bottom:8px;padding:7px 9px;border:1px solid #5d3535;background:#2a1f21;color:#f0bbbb;border-radius:8px;font-size:10px}.batch-status.show{display:block}.retry-batch{display:none;border:0;background:#5b6fde;color:#fff;border-radius:7px;padding:5px 8px;font-size:10px;cursor:pointer}.retry-batch.show{display:inline-flex;align-items:center}.multi-result-node.count-1 .image-result-grid{grid-template-columns:1fr}.multi-result-node.count-2 .image-result-grid,.multi-result-node.count-3 .image-result-grid,.multi-result-node.count-4 .image-result-grid{grid-template-columns:repeat(2,1fr)}.multi-result-node.count-5 .image-result-grid,.multi-result-node.count-6 .image-result-grid,.multi-result-node.count-7 .image-result-grid,.multi-result-node.count-8 .image-result-grid{grid-template-columns:repeat(4,1fr)}.image-tile{min-height:103px}.image-tile.failed{background:linear-gradient(145deg,#382628,#612f35 58%,#23171a);border-color:#9e555c}.image-tile.failed .tile-actions{display:none}.tile-status{position:absolute;inset:0;background:linear-gradient(180deg,rgba(26,13,15,.1),rgba(26,13,15,.58));display:flex;flex-direction:column;justify-content:flex-end;padding:8px;gap:4px;font-size:9px;color:#f3c9cb}.tile-status strong{font-size:10px}.failed-tip{color:#f3b8bc;font-size:9px}.retry-note{font-size:9px;color:#a9afbd}.hidden-tile{display:none!important}@keyframes resultReveal{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}.multi-result-node.result-animating .stack-cell,.multi-result-node.result-animating .image-tile{animation:resultReveal .3s ease both}.multi-result-node.result-animating .stack-cell:nth-child(2),.multi-result-node.result-animating .image-tile:nth-child(2){animation-delay:.05s}.multi-result-node.result-animating .stack-cell:nth-child(3),.multi-result-node.result-animating .image-tile:nth-child(3){animation-delay:.1s}.multi-result-node.result-animating .stack-cell:nth-child(4),.multi-result-node.result-animating .image-tile:nth-child(4){animation-delay:.15s}
+  .annotation-launch{position:fixed;right:24px;bottom:24px;z-index:100;border:0;border-radius:99px;background:#20232d;color:#fff;padding:11px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer}.annotation-drawer{position:fixed;right:0;top:0;bottom:0;width:350px;background:#fff;border-left:1px solid #ddd;z-index:110;padding:20px;transform:translateX(100%);transition:.25s;box-shadow:-10px 0 35px rgba(0,0,0,.12);overflow:auto}.annotation-drawer.open{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.drawer-head button{border:0;background:#eee;border-radius:8px;padding:5px 9px;cursor:pointer}.ref-box{background:#f5f6f8;border-radius:10px;padding:10px;font-size:12px;color:#5d626c;min-height:52px}.annotation-drawer textarea{width:100%;height:88px;margin:10px 0;border:1px solid #d8dbe2;border-radius:10px;padding:10px;resize:vertical}.drawer-actions{display:flex;gap:8px}.drawer-actions button{flex:1;border:0;border-radius:9px;padding:9px;cursor:pointer}.save-note{background:#315ee7;color:#fff}.export-note{background:#e9ecf5}.feedback{font-size:12px;height:22px;margin-top:8px;color:#34723f}.note-list{margin-top:14px;display:flex;flex-direction:column;gap:8px}.saved-note{border:1px solid #e4e6eb;border-radius:10px;padding:10px;font-size:12px}.saved-note strong{display:block;margin-bottom:4px}.annotating [data-annotatable]{cursor:crosshair!important;outline-offset:2px}.annotating [data-annotatable]:hover{outline:2px dashed #6180ec}
+  @media(max-width:1050px){.split{grid-template-columns:1fr}.note-col{position:static}.grid{grid-template-columns:1fr}.mock-shell{min-width:780px}.mock-scroll{overflow:auto}.header{align-items:flex-start;gap:12px}.tags{justify-content:flex-end}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div><h1>SeaArt TV 核心体验优化</h1><div class="meta">任务结果 · 画布交互 · 项目效率｜2026-07-23</div></div>
+  <div class="tags"><span class="tag dark">Web</span><span class="tag">V1.0</span><span class="tag warn">待评审</span></div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-tab="overview">需求总览</button>
+  <button class="tab" data-tab="task">任务与结果</button>
+  <button class="tab" data-tab="interaction">交互与连线</button>
+  <button class="tab" data-tab="project">项目与画布</button>
+</nav>
+<main>
+  <section class="page active" id="overview">
+    <div class="hero" data-annotatable="需求背景">
+      <div class="hero-kicker">SEAART TV · PRODUCT REQUIREMENT</div>
+      <h2>补齐批量创作、复杂画布与多项目使用中的关键效率能力</h2>
+      <p>本期围绕 SeaArt TV 现有 Web 画布，集中解决单节点只能生成单结果、声音偏好无法跟随账号、多节点连线入口隐蔽、画布缺少自动整理、编辑器内无法快速切换项目五类问题。</p>
+    </div>
+    <div class="grid">
+      <article class="card" data-annotatable="需求目标"><h3>需求目标</h3><ul><li>单次任务支持 1 - 8 个结果，减少重复配置与重复点击。</li><li>让用户在多个结果中明确选择节点主图与下游默认输出，并看清失败任务。</li><li>提升复杂工作流的批量连线、布局整理与项目切换效率。</li><li>让声音开关成为账号偏好，跨画布与跨登录保持一致。</li></ul></article>
+      <article class="card" data-annotatable="本期范围"><h3>本期范围</h3><div class="scope-row"><span class="scope">生成数量</span><span class="scope">多结果展示</span><span class="scope">设置主图</span><span class="scope">声音偏好</span><span class="scope">多选引用建节点</span><span class="scope">自动整理</span><span class="scope">快捷项目切换</span></div><p style="margin-top:12px">仅覆盖 SeaArt TV Web 编辑器。H5 / App 不在本期范围。</p></article>
+      <article class="card full" data-annotatable="现状对照"><h3>现状与参考结论</h3><table class="summary-table"><thead><tr><th>方向</th><th>SeaArt TV 当前状态</th><th>目标体验</th><th>本期决策</th></tr></thead><tbody>
+        <tr><td>生成任务</td><td>视频节点没有生成数量，仅展示单个结果区域。</td><td>参数面板支持 1 - 8 个；结果聚合展示，并区分成功与失败。</td><td><span class="status miss">补齐</span> 数量、并行状态、失败反馈、折叠展示与主图选择。</td></tr>
+        <tr><td>声音偏好</td><td>播放器默认静音，未发现账号级偏好保存。</td><td>视频右下角提供声音入口，多个视频共用声音状态。</td><td><span class="status miss">升级</span> 视频右下角入口与账号级全局偏好。</td></tr>
+        <tr><td>节点连线</td><td>多选后仅有顶部创建工作流与打组；双节点支持 Cmd+L，但缺少引用新建入口。</td><td>多选框右侧提供加号，可点击或拖到空白处新建节点并回填参考内容。</td><td><span class="status part">扩展</span> 多选引用、新建节点与参考回填。</td></tr>
+        <tr><td>自动整理</td><td>当前快捷键及底部工具均无整理能力。</td><td>整理后先预览，用户选择还原或保留。</td><td><span class="status miss">新增</span> 全画布整理预览。</td></tr>
+        <tr><td>项目切换</td><td>必须回到项目主页后再选择项目。</td><td>画布菜单可管理当前项目内画布，跨项目仍偏深。</td><td><span class="status miss">新增</span> “我的项目”右侧二级切换页。</td></tr>
+      </tbody></table></article>
+      <article class="card" data-annotatable="核心规则"><h3>核心规则</h3><ul><li>生成数量只影响本次任务，不修改模型默认值，范围为 1 - 8 个。</li><li>一个结果节点同时只能有一个主图。</li><li>失败任务必须在结果节点内显示；重试只允许按任务批次触发，不提供单张结果重试。</li><li>多选引用遵守既有节点类型、素材兼容和端口连接规则。</li></ul></article>
+      <article class="card" data-annotatable="不做范围"><h3>本期不做</h3><ul><li>不新增模型、分辨率、视频时长或积分策略。</li><li>不提供结果批量下载、批量删除与结果二次编辑。</li><li>不支持用户自定义自动整理算法。</li><li>不改造项目主页卡片与回收站。</li></ul></article>
+    </div>
+  </section>
+
+  <section class="page" id="task">
+    <div class="section-title"><h2>任务优化：生成参数、多结果与主图</h2><p>在现有生成节点内补齐一次配置、多结果并行和结果选择闭环。</p></div>
+    <div class="split">
+      <div class="mock-scroll"><div class="mock-shell" data-annotatable="多结果生成交互稿">
+        <div class="mock-top project-top"><div class="project-root">
+          <button class="project-chip primary"><span class="project-logo">S</span><span class="project-arrow">⌄</span><span class="project-divider"></span><span class="project-title">夜店斗舞短片</span></button>
+          <div class="project-menu">
+            <button class="menu-row"><span>首页</span></button>
+            <button class="menu-row active my-projects-entry"><span>我的项目</span><span>›</span></button>
+            <div class="menu-row"><span>是否公开画布</span><span class="menu-switch"><span>关闭</span><span class="switch-track"></span></span></div>
+            <div class="menu-divider"></div>
+            <button class="menu-row"><span>保存</span></button><button class="menu-row"><span>撤销</span></button><button class="menu-row disabled"><span>重做</span></button>
+            <div class="menu-divider"></div><button class="menu-row"><span>导出工作流</span></button>
+            <div class="project-submenu">
+              <div class="submenu-head"><span>我的项目</span><small>最近 5 个</small></div>
+              <div class="menu-title">最近项目 · 5</div><div class="project-list">
+                <button class="project-item new-project"><span>＋ 新建项目</span></button>
+                <button class="project-item switch-project-item current" data-project="夜店斗舞短片" data-status="刚刚"><span class="project-info"><span class="project-thumb thumb-1"></span><span>夜店斗舞短片</span></span><small>当前</small></button><button class="project-item switch-project-item" data-project="品牌运动鞋广告" data-status="生成中 2"><span class="project-info"><span class="project-thumb thumb-2"></span><span>品牌运动鞋广告</span></span><small>生成中 2</small></button><button class="project-item switch-project-item" data-project="夏日音乐节 MV" data-status="今日"><span class="project-info"><span class="project-thumb thumb-3"></span><span>夏日音乐节 MV</span></span><small>今日</small></button><button class="project-item switch-project-item" data-project="角色故事测试" data-status="昨天"><span class="project-info"><span class="project-thumb thumb-4"></span><span>角色故事测试</span></span><small>昨天</small></button><button class="project-item switch-project-item" data-project="城市夜景转场" data-status="7 月 20 日"><span class="project-info"><span class="project-thumb thumb-5"></span><span>城市夜景转场</span></span><small>7 月 20 日</small></button>
+                <button class="project-item view-all-projects"><span>查看全部项目</span><small>↗</small></button>
+              </div>
+            </div>
+          </div>
+        </div><div class="top-actions"><div class="round">◌</div><div class="round">77K</div></div></div>
+        <div class="canvas" id="taskCanvas">
+          <div class="prototype-label">交互稿 · 点击底部参数摘要、展开 8 个任务结果或查看失败态</div>
+          <svg class="flow-svg"><path d="M 410 306 C 410 317, 410 326, 410 337"/></svg>
+          <div class="generation-pair" data-generation-pair="task-results">
+          <div class="generator-panel" style="left:60px;top:337px;width:700px">
+            <div class="generator-tools"><button class="generator-tool">＋参考</button><button class="generator-tool">◉ 标记</button><button class="generator-tool">▣ 特效</button><button class="generator-tool">♢ 角色库</button><button class="generator-tool">▭ 运镜</button><span class="generator-expand">↗</span></div>
+            <div class="generator-refs"><span class="generator-ref" data-index="1"></span></div><div class="generator-prompt">描述你想要生成的画面内容，@引用素材</div>
+            <div class="generator-footer"><span>▥ 2.0 ◈</span><span>全能参考⌄</span><span class="spacer"></span><button class="generator-setting" id="taskSettingsTrigger">▭ 16:9 · 720P · 5s · <b id="taskCountSummary">8个</b> · 🔇⌃</button><span id="taskCost">⚡540</span><button class="generator-send">↑</button></div>
+            <i class="panel-port top"></i>
+          </div>
+          <div class="settings-popover" id="taskSettingsPopover" style="left:385px;top:78px">
+            <div class="setting-label">比例</div><div class="setting-grid"><button class="setting-choice">Auto</button><button class="setting-choice active">16:9</button><button class="setting-choice">4:3</button><button class="setting-choice">1:1</button><button class="setting-choice">3:4</button><button class="setting-choice">9:16</button><button class="setting-choice">21:9</button></div>
+            <div class="setting-label">清晰度</div><div class="setting-grid quality"><button class="setting-choice">480P</button><button class="setting-choice active">720P</button><button class="setting-choice">1080P</button><button class="setting-choice">4K</button></div>
+            <div class="setting-label">视频时长</div><div class="duration-row"><div class="duration-track"></div><span class="duration-value">5 s</span></div>
+            <div class="setting-label">生成音频</div><div class="audio-toggle"><button class="setting-choice active">开启</button><button class="setting-choice">关闭</button></div>
+            <div class="setting-label">生成数量</div><div class="setting-grid count" id="taskCountChoices"><button class="setting-choice" data-task-count="1">1个</button><button class="setting-choice" data-task-count="2">2个</button><button class="setting-choice" data-task-count="3">3个</button><button class="setting-choice" data-task-count="4">4个</button><button class="setting-choice" data-task-count="5">5个</button><button class="setting-choice" data-task-count="6">6个</button><button class="setting-choice" data-task-count="7">7个</button><button class="setting-choice active" data-task-count="8">8个</button></div>
+          </div>
+          <div class="multi-result-node count-8 result-animating" id="multiResultNode" data-result-count="8" style="left:282px;top:68px">
+            <div class="multi-result-head"><span>▧ 图片节点 3 · <b id="resultCountBadge">8 个任务</b></span><span>720 × 1280 · <b id="mainImageText">主图 1</b></span></div>
+            <div class="result-collapse-view"><div class="stack-layer"></div><div class="stack-layer stack-layer-second"></div><div class="result-stack-preview"><span class="stack-cell" data-image="1"></span><span class="stack-cell" data-image="2"></span><span class="stack-cell failed-preview" data-image="3"></span><span class="stack-cell" data-image="4"></span><button class="result-expand-btn" id="expandResults">↗ 8个</button></div></div>
+            <div class="result-expanded-view"><div class="batch-status show" id="batchStatus">本次共 8 个任务，其中 2 个任务失败；如需重试，仅支持按本次任务批次触发。</div><div class="expanded-actions"><span id="resultCountTitle">8 个任务结果</span><div style="display:flex;gap:6px"><button class="retry-batch show" id="retryBatch">重试失败任务</button><button class="collapse-results" id="collapseResults">↙ 收起</button></div></div><div class="image-result-grid">
+              <div class="image-tile main" data-image="1"><span class="main-label">主图</span><div class="tile-actions"><button>↓ 下载</button><button class="set-main" data-main="1">当前主图</button></div></div>
+              <div class="image-tile" data-image="2"><div class="tile-actions"><button>↓ 下载</button><button class="set-main" data-main="2">设为主图</button></div></div>
+              <div class="image-tile failed" data-image="3" data-state="failed"><div class="tile-status"><strong>任务 3 失败</strong><span>参考素材加载超时</span><span class="retry-note">不提供单张重试</span></div></div>
+              <div class="image-tile" data-image="4"><div class="tile-actions"><button>↓ 下载</button><button class="set-main" data-main="4">设为主图</button></div></div>
+              <div class="image-tile" data-image="5"><div class="tile-actions"><button>↓ 下载</button><button class="set-main" data-main="5">设为主图</button></div></div>
+              <div class="image-tile" data-image="6"><div class="tile-actions"><button>↓ 下载</button><button class="set-main" data-main="6">设为主图</button></div></div>
+              <div class="image-tile failed" data-image="7" data-state="failed"><div class="tile-status"><strong>任务 7 失败</strong><span>生成服务中断</span><span class="retry-note">需按本次任务统一重试</span></div></div>
+              <div class="image-tile" data-image="8"><div class="tile-actions"><button>↓ 下载</button><button class="set-main" data-main="8">设为主图</button></div></div>
+            </div></div>
+          </div>
+          </div>
+          <div class="bottom-tools"><button class="tool">＋</button><button class="tool">⌘L</button><button class="tool">▤</button><button class="tool">↶</button></div><div class="left-tools"><span class="zoom">50%</span></div>
+        </div>
+      </div></div>
+      <aside class="note-col">
+        <div class="rule accent" data-annotatable="生成参数结构"><h4>生成参数入口</h4><ul><li>生成控制采用一体化大面板：参考素材、提示词和底部参数摘要位于同一节点。</li><li>点击底部“比例 · 清晰度 · 时长 · 数量”摘要，在节点上方展开参数弹层。</li><li>生成数量提供 1 - 8 个，切换后同步更新摘要和预计消耗。</li></ul></div>
+        <div class="rule" data-annotatable="生成节点与结果节点"><h4>节点拆分</h4><ul><li>生成控制面板与生成结果为两个节点，通过连线表达任务与结果关系。</li><li>打组或引用连线后，参考内容回填到大面板顶部，结果节点独立展示在上方或下游。</li><li>声音入口只出现在视频结果节点右下角。</li></ul></div>
+        <div class="rule" data-annotatable="多结果折叠规则"><h4>多结果折叠 / 展开</h4><ul><li>生成 1 - 8 个图片或视频任务后，结果节点默认折叠为堆叠缩略图，并显示任务数量。</li><li>点击数量或展开按钮后，以网格展示本批次全部任务位，成功与失败都要保留在原任务顺序中。</li><li>展开状态支持再次收起，不改变当前主图，也不隐藏失败任务。</li></ul></div>
+        <div class="rule" data-annotatable="失败与重试规则"><h4>失败与重试</h4><ul><li>若其中一个或几个任务失败，失败任务位必须直接显示“任务失败”及失败原因摘要。</li><li>失败任务位不展示“下载 / 设为主图”，避免让用户误以为可对单张结果做补救。</li><li>重试入口只放在结果节点头部，按本次任务批次触发；不提供单张图片或单个任务位的独立重试按钮。</li></ul></div>
+        <div class="rule" data-annotatable="主图规则"><h4>设置主图</h4><ul><li>首个成功结果默认成为主图；若前序任务失败，则取第一个成功任务。</li><li>展开后，其他成功结果悬浮展示“下载 / 设为主图”。</li><li>切换主图后，折叠缩略图、结果节点预览和下游新任务统一读取新主图。</li></ul></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="page" id="interaction">
+    <div class="section-title"><h2>交互优化：声音偏好与多选引用建节点</h2><p>保留现有打组与 Cmd+L，同时补齐多选素材引用、新建节点和参考内容回填链路。</p></div>
+    <div class="split">
+      <div class="mock-scroll"><div class="mock-shell" data-annotatable="多选引用与新建节点交互稿">
+        <div class="mock-top project-top"><div class="project-root">
+          <button class="project-chip primary"><span class="project-logo">S</span><span class="project-arrow">⌄</span><span class="project-divider"></span><span class="project-title">产品广告视频</span></button>
+          <div class="project-menu">
+            <button class="menu-row"><span>首页</span></button>
+            <button class="menu-row active my-projects-entry"><span>我的项目</span><span>›</span></button>
+            <div class="menu-row"><span>是否公开画布</span><span class="menu-switch"><span>关闭</span><span class="switch-track"></span></span></div>
+            <div class="menu-divider"></div>
+            <button class="menu-row"><span>保存</span></button><button class="menu-row"><span>撤销</span></button><button class="menu-row disabled"><span>重做</span></button>
+            <div class="menu-divider"></div><button class="menu-row"><span>导出工作流</span></button>
+            <div class="project-submenu">
+              <div class="submenu-head"><span>我的项目</span><small>最近 5 个</small></div>
+              <div class="menu-title">最近项目 · 5</div><div class="project-list">
+                <button class="project-item new-project"><span>＋ 新建项目</span></button>
+                <button class="project-item switch-project-item current" data-project="产品广告视频" data-status="刚刚"><span class="project-info"><span class="project-thumb thumb-1"></span><span>产品广告视频</span></span><small>当前</small></button><button class="project-item switch-project-item" data-project="电商口播批量测试" data-status="生成中 2"><span class="project-info"><span class="project-thumb thumb-2"></span><span>电商口播批量测试</span></span><small>生成中 2</small></button><button class="project-item switch-project-item" data-project="夜店斗舞短片" data-status="今日"><span class="project-info"><span class="project-thumb thumb-3"></span><span>夜店斗舞短片</span></span><small>今日</small></button><button class="project-item switch-project-item" data-project="虚拟人访谈" data-status="昨天"><span class="project-info"><span class="project-thumb thumb-4"></span><span>虚拟人访谈</span></span><small>昨天</small></button><button class="project-item switch-project-item" data-project="角色故事测试" data-status="7 月 20 日"><span class="project-info"><span class="project-thumb thumb-5"></span><span>角色故事测试</span></span><small>7 月 20 日</small></button>
+                <button class="project-item view-all-projects"><span>查看全部项目</span><small>↗</small></button>
+              </div>
+            </div>
+          </div>
+        </div><div class="top-actions"><div class="round">◌</div><div class="round">77K</div></div></div>
+        <div class="canvas" id="connectCanvas">
+          <div class="prototype-label">交互稿 · 点击加号，或按住加号拖到画布空白处</div>
+          <svg class="connection-layer" id="connectionLayer"><path class="connection-path" id="refEdge1"/><path class="connection-path" id="refEdge2"/><path class="connection-path" id="refEdge3"/><path class="connection-path live" id="outputEdge"/><path class="connection-path live" id="dragEdge"/></svg>
+          <div class="multi-select-frame" id="sourceSelection">
+            <div class="selection-toolbar"><button>⌘ 创建工作流</button><button id="groupSelection">▣ 打组</button></div>
+            <div class="source-card" id="sourceOne" style="top:22px"><div class="source-head">角色锚点 · 夜店舞者</div><div class="source-thumb">图片素材 1</div><i class="source-port"></i></div>
+            <div class="source-card" id="sourceTwo" style="top:170px"><div class="source-head">场景锚点 · 夜店霓虹舞台</div><div class="source-thumb">图片素材 2</div><i class="source-port"></i></div>
+            <div class="source-card" id="sourceThree" style="top:318px"><div class="source-head">角色锚点 · 蓝衣舞者</div><div class="source-thumb">图片素材 3</div><i class="source-port"></i></div>
+            <button class="selection-add" id="referenceAdd" title="引用选中节点新建">＋</button>
+          </div>
+          <div class="reference-menu" id="referenceMenu">
+            <div class="reference-menu-title"><span>引用选中的 3 个图片节点</span><small>已按输入兼容性筛选</small></div>
+            <button class="reference-option" data-create-type="文本生成"><span class="reference-icon">☰</span>文本生成<small>可用</small></button>
+            <button class="reference-option" data-create-type="图片生成"><span class="reference-icon">▧</span>图片生成<small>可用</small></button>
+            <button class="reference-option" data-create-type="视频生成"><span class="reference-icon">▷</span>视频生成<small>可用</small></button>
+            <button class="reference-option disabled" disabled aria-disabled="true"><span class="reference-icon">✂</span>视频合成<small>不支持</small></button>
+            <button class="reference-option disabled" disabled aria-disabled="true"><span class="reference-icon">≋</span>音频<small>不支持</small></button>
+            <button class="reference-option" data-create-type="脚本生成"><span class="reference-icon">▤</span>脚本生成<small>可用</small></button>
+          </div>
+          <div class="generation-pair" data-generation-pair="selection-create"><div class="output-node generated-output" id="generatedOutputNode"><div class="output-title" id="generatedOutputTitle">▶ 视频节点</div><div class="output-preview"><button class="video-sound" id="generatedOutputSound" title="账号声音：当前静音">🔇</button><i class="panel-port bottom" id="generatedOutputInput"></i></div></div>
+          <div class="generator-panel generated-panel" id="generatedReferenceNode" style="width:565px">
+            <div class="generator-tools"><button class="generator-tool">＋参考</button><button class="generator-tool">◉ 标记</button><button class="generator-tool">▣ 特效</button><button class="generator-tool">♢ 角色库</button><button class="generator-tool">▭ 运镜</button><span class="generator-expand">↗</span></div>
+            <div class="generator-refs"><span class="generator-ref" data-index="1"></span><span class="generator-ref" data-index="2"></span><span class="generator-ref" data-index="3"></span></div><div class="generator-prompt">描述你想要生成的画面内容，@引用素材</div>
+            <div class="generator-footer"><span>▥ 2.0 ◈</span><span title="按模型名单顺序展示；可用模型优先，其他模型置灰不可选">模型：可用优先⌄</span><span class="spacer"></span><span>▭ 16:9 · 720P · 5s · 1个 · 🔇</span><span>⚡135</span><button class="generator-send">↑</button></div>
+            <i class="panel-port left" id="generatedInput"></i><i class="panel-port top" id="generatedPanelOutput"></i>
+          </div></div>
+          <div class="toast" id="connectToast">已引用 3 个节点，并自动填入参考内容</div>
+          <div class="bottom-tools"><button class="tool">＋</button><button class="tool">⌘L</button><button class="tool">▤</button><button class="tool">↶</button></div>
+          <div class="left-tools"><span class="zoom">68%</span></div>
+        </div>
+      </div></div>
+      <aside class="note-col">
+        <div class="rule accent" data-annotatable="声音偏好规则"><h4>视频声音开关</h4><ul><li>声音入口放在每个视频预览的右下角，不再使用画布级悬浮按钮。</li><li>同一账号下所有视频共用一个声音状态；关闭任意一个，其他视频同步静音，开启时同样同步。</li><li>首次使用默认静音；用户操作后保存为账号偏好，刷新、切换项目和重新登录后保持。</li><li>浏览器禁止有声自动播放时，保持暂停并提示用户手动播放。</li></ul></div>
+        <div class="rule" data-annotatable="多选顶部操作规则"><h4>保留顶部操作</h4><ul><li>框选多个节点后，顶部继续展示“创建工作流 / 打组”。</li><li>打组只改变节点组织关系，不触发引用或新建节点。</li><li>选中 2 个节点时继续支持 Cmd+L，不改变原快捷键。</li></ul></div>
+        <div class="rule" data-annotatable="多选加号规则"><h4>引用并新建节点</h4><ul><li>多选区域右侧显示“＋”，点击后在原位展开可创建节点类型。</li><li>也可按住“＋”拖到画布空白位置，松手后在落点展开同一菜单。</li><li>菜单标题明确展示本次将引用的节点数量和素材类型。</li></ul></div>
+        <div class="rule" data-annotatable="参考内容回填规则"><h4>自动回填参考内容</h4><ul><li>选择图片、视频、文本或脚本生成后，创建一体化生成面板，并在其正上方创建独立结果节点。</li><li>所有兼容的已选素材自动进入大面板顶部参考区，保持框选顺序，并建立“素材 → 生成面板 → 结果节点”连线。</li><li>用户可在新节点内删除、调整顺序或继续补充参考素材。</li></ul></div>
+        <div class="rule" data-annotatable="引用兼容规则"><h4>下游与模型兼容</h4><ul><li>先取全部上游节点输入能力的交集，再筛选可创建的下游节点类型；例如纯图片多选可创建文本、图片、视频和脚本。</li><li>不兼容的节点类型继续展示，但必须置灰、不可点击；拖回多选区域、工具栏或已有节点上时同样取消创建。</li><li>选定下游节点后，模型按照既有模型名单顺序展示；兼容模型优先排在前面，哪怕只有 1–2 个也不改变其相对顺序。</li><li>其余不兼容模型保留在列表中并置灰、不可选；新节点创建失败时保留多选状态，并提示用户重新选择。</li></ul></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="page" id="project">
+    <div class="section-title"><h2>项目优化：自动整理与快捷项目切换</h2><p>减少大画布整理成本，并避免频繁返回项目主页。</p></div>
+    <div class="split">
+      <div class="mock-scroll"><div class="mock-shell" data-annotatable="项目与整理交互稿">
+        <div class="mock-top project-top"><div class="project-root">
+          <button class="project-chip primary"><span class="project-logo">S</span><span class="project-arrow">⌄</span><span class="project-divider"></span><span class="project-title">无标题</span></button>
+          <div class="project-menu">
+            <button class="menu-row"><span>首页</span></button>
+            <button class="menu-row active my-projects-entry"><span>我的项目</span><span>›</span></button>
+            <div class="menu-row"><span>是否公开画布</span><span class="menu-switch"><span>关闭</span><span class="switch-track"></span></span></div>
+            <div class="menu-divider"></div>
+            <button class="menu-row"><span>保存</span></button><button class="menu-row"><span>撤销</span></button><button class="menu-row disabled"><span>重做</span></button>
+            <div class="menu-divider"></div><button class="menu-row"><span>导出工作流</span></button>
+            <div class="project-submenu">
+              <div class="submenu-head"><span>我的项目</span><small>最近 5 个</small></div>
+              <div class="menu-title">最近项目 · 5</div><div class="project-list">
+                <button class="project-item new-project"><span>＋ 新建项目</span></button>
+                <button class="project-item switch-project-item current" data-project="无标题" data-status="刚刚"><span class="project-info"><span class="project-thumb thumb-1"></span><span>无标题</span></span><small>当前</small></button><button class="project-item switch-project-item" data-project="品牌运动鞋广告" data-status="生成中 2"><span class="project-info"><span class="project-thumb thumb-2"></span><span>品牌运动鞋广告</span></span><small>生成中 2</small></button><button class="project-item switch-project-item" data-project="夏日音乐节 MV" data-status="今日"><span class="project-info"><span class="project-thumb thumb-3"></span><span>夏日音乐节 MV</span></span><small>今日</small></button><button class="project-item switch-project-item" data-project="角色故事测试" data-status="昨天"><span class="project-info"><span class="project-thumb thumb-4"></span><span>角色故事测试</span></span><small>昨天</small></button><button class="project-item switch-project-item" data-project="城市夜景转场" data-status="7 月 20 日"><span class="project-info"><span class="project-thumb thumb-5"></span><span>城市夜景转场</span></span><small>7 月 20 日</small></button>
+                <button class="project-item view-all-projects"><span>查看全部项目</span><small>↗</small></button>
+              </div>
+            </div>
+          </div>
+        </div><div class="top-actions"><div class="round">◌</div><div class="round">77K</div></div></div>
+        <div class="canvas" id="layoutCanvas">
+          <div class="prototype-label">交互稿 · 点击左下角整理按钮，查看多分支、多层级画布重排</div>
+          <svg class="flow-svg layout-edges" id="layoutEdges"><path data-from="layoutSource1" data-to="layoutImage1"/><path data-from="layoutSource2" data-to="layoutImage1"/><path data-from="layoutSource2" data-to="layoutImage2"/><path data-from="layoutSource3" data-to="layoutImage2"/><path data-from="layoutSource4" data-to="layoutImage3"/><path data-from="layoutImage1" data-to="layoutVideo1"/><path data-from="layoutImage2" data-to="layoutVideo1"/><path data-from="layoutImage2" data-to="layoutVideo2"/><path data-from="layoutImage3" data-to="layoutVideo2"/><path data-from="layoutVideo1" data-to="layoutMerge1"/><path data-from="layoutVideo2" data-to="layoutMerge1"/></svg>
+          <div id="layoutNodeAnchor" hidden></div>
+          <div class="flow-card material layout-node" id="layoutSource1" style="left:40px;top:105px" data-arranged-left="35px" data-arranged-top="95px"><div class="flow-card-head"><span>素材来源</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>角色参考 A</b><small>图片 · 已使用</small></span></div><i class="flow-port out"></i></div>
+          <div class="flow-card material layout-node" id="layoutSource2" style="left:260px;top:85px" data-arranged-left="35px" data-arranged-top="185px"><div class="flow-card-head"><span>素材来源</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>产品主图</b><small>图片 · 已使用</small></span></div><i class="flow-port out"></i></div>
+          <div class="flow-card material layout-node" id="layoutSource3" style="left:70px;top:330px" data-arranged-left="35px" data-arranged-top="275px"><div class="flow-card-head"><span>素材来源</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>场景参考</b><small>图片 · 已使用</small></span></div><i class="flow-port out"></i></div>
+          <div class="flow-card material layout-node" id="layoutSource4" style="left:690px;top:95px" data-arranged-left="35px" data-arranged-top="365px"><div class="flow-card-head"><span>素材来源</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>动作参考</b><small>视频 · 已使用</small></span></div><i class="flow-port out"></i></div>
+          <div class="flow-card image layout-node" id="layoutImage1" style="left:460px;top:205px" data-arranged-left="245px" data-arranged-top="135px"><div class="flow-card-head"><span>生成图片</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>角色定妆图</b><small>4 张 · 主图 2</small></span></div><i class="flow-port in"></i><i class="flow-port out"></i></div>
+          <div class="flow-card image layout-node" id="layoutImage2" style="left:270px;top:350px" data-arranged-left="245px" data-arranged-top="260px"><div class="flow-card-head"><span>生成图片</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>商品展示图</b><small>2 张 · 主图 1</small></span></div><i class="flow-port in"></i><i class="flow-port out"></i></div>
+          <div class="flow-card image layout-node" id="layoutImage3" style="left:650px;top:420px" data-arranged-left="245px" data-arranged-top="385px"><div class="flow-card-head"><span>生成图片</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>动作关键帧</b><small>4 张 · 主图 4</small></span></div><i class="flow-port in"></i><i class="flow-port out"></i></div>
+          <div class="flow-card video layout-node" id="layoutVideo1" style="left:210px;top:220px" data-arranged-left="455px" data-arranged-top="185px"><div class="flow-card-head"><span>生成视频</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>产品开场</b><small>5 秒 · 有声音</small></span></div><i class="flow-port in"></i><i class="flow-port out"></i></div>
+          <div class="flow-card video layout-node" id="layoutVideo2" style="left:470px;top:465px" data-arranged-left="455px" data-arranged-top="340px"><div class="flow-card-head"><span>生成视频</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>动作展示</b><small>8 秒 · 有声音</small></span></div><i class="flow-port in"></i><i class="flow-port out"></i></div>
+          <div class="flow-card merge layout-node" id="layoutMerge1" style="left:735px;top:265px" data-arranged-left="670px" data-arranged-top="260px"><div class="flow-card-head"><span>合并视频</span><small>●</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>广告成片</b><small>13 秒 · 2 段</small></span></div><i class="flow-port in"></i></div>
+          <div class="flow-card loose layout-node" id="layoutLoose1" style="left:470px;top:90px" data-arranged-left="245px" data-arranged-top="425px"><div class="flow-card-head"><span>文本节点</span><small>未连接</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>备用文案</b><small>草稿</small></span></div></div>
+          <div class="flow-card loose layout-node" id="layoutLoose2" style="left:80px;top:500px" data-arranged-left="455px" data-arranged-top="425px"><div class="flow-card-head"><span>视频节点</span><small>未连接</small></div><div class="flow-card-body"><span class="flow-thumb"></span><span><b>未采用版本</b><small>生成完成</small></span></div></div>
+          <div class="bottom-tools"><button class="tool">＋</button><button class="tool">◇</button><button class="tool">▤</button><button class="tool">⌨</button></div>
+          <div class="left-tools"><button class="tool" id="layoutBtn" title="整理画布">▦</button><span class="zoom">68%</span></div>
+          <div class="layout-confirm" id="layoutConfirm"><span>整理预览中，仍可编辑画布</span><button class="restore" id="restoreBtn">还原</button><button class="keep" id="keepBtn">保留</button></div>
+         </div>
+      </div></div>
+      <aside class="note-col">
+        <div class="rule accent" data-annotatable="自动整理入口"><h4>自动整理入口</h4><ul><li>在画布左下工具组新增“整理画布”。</li><li>快捷键为 Option + Shift + F，与参考产品保持一致。</li><li>本期只支持整理全部节点，不增加局部整理。</li></ul></div>
+        <div class="rule" data-annotatable="自动整理分层规则"><h4>主流程分层</h4><ul><li>按节点的上游与下游关系依次分层：素材来源 → 生成图片 → 生成视频 → 合并视频；链路更深时继续向右增加层级。</li><li>一个节点连接多个下游时，各分支进入下一层并列展示；多个上游汇入同一节点时，汇合节点必须排在全部上游之后。</li><li>同一打组内的节点作为整体移动，不拆散组内结构；打组之间仍按工作流层级排列。</li></ul></div>
+        <div class="rule" data-annotatable="大量节点整理规则"><h4>大量节点与异常节点</h4><ul><li>同层有多个节点时纵向排列，并优先让同一分支靠近，减少跨层折返与连线交叉。</li><li>节点数量超出当前可视区域时，继续扩展画布并自动缩放至可查看完整主流程，不压缩节点本身。</li><li>没有任何连线的节点统一放到主流程下方“未连接区”，保留它们整理前的相对顺序。</li><li>存在循环连线、无法判断前后层级的节点保持原位置，并提示用户手动处理。</li></ul></div>
+        <div class="rule" data-annotatable="整理预览"><h4>预览确认与快照</h4><ul><li>点击整理时记录当前完整画布快照：节点、坐标、连线和打组关系；整理完成后先进入预览，不立即保存。</li><li>确认条展示期间不锁画布，用户可继续移动、增加或删除节点。</li><li>点击保留时保留确认前的最新实时状态，包括后续移动、增删和关系调整。</li><li>点击还原或按 Esc 时回到点击整理前的快照：新增节点移除，被删节点恢复到原位置，原有节点及其连线、打组同步复原。</li></ul></div>
+        <div class="rule" data-annotatable="项目切换器"><h4>快捷项目切换</h4><ul><li>顶部入口与一级菜单结构保持现状，不新增独立项目按钮。</li><li>打开一级菜单后，在“我的项目”右侧展开二级滚动页。</li><li>二级页固定展示最近 5 个项目，每行包含项目小图、项目名和任务状态，不提供搜索。</li><li>点击项目直接切换，运行中的任务继续后台执行并显示任务数量。</li></ul></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<button class="annotation-launch" id="annotationLaunch">局部备注</button>
+<aside class="annotation-drawer" id="annotationDrawer">
+  <div class="drawer-head"><strong>评审备注</strong><button id="closeDrawer">关闭</button></div>
+  <div class="ref-box" id="refBox">点击页面中的标题、卡片或交互元素，或选中文字。</div>
+  <textarea id="noteInput" placeholder="填写修改意见"></textarea>
+  <div class="drawer-actions"><button class="save-note" id="saveNote">保存备注</button><button class="export-note" id="exportNote">导出 JSON</button></div>
+  <div class="feedback" id="feedback"></div><div class="note-list" id="noteList"></div>
+</aside>
+
+<script>
+  const tabs=[...document.querySelectorAll('.tab')];
+  tabs.forEach(tab=>tab.addEventListener('click',()=>{tabs.forEach(item=>item.classList.remove('active'));document.querySelectorAll('.page').forEach(page=>page.classList.remove('active'));tab.classList.add('active');document.getElementById(tab.dataset.tab).classList.add('active');if(tab.dataset.tab==='project')requestAnimationFrame(drawLayoutEdges);window.scrollTo({top:0,behavior:'smooth'});}));
+
+  let accountSoundEnabled=localStorage.getItem('seaart-tv-account-sound')==='on';
+  function renderAccountSound(){document.body.dataset.accountSound=accountSoundEnabled?'on':'off';document.querySelectorAll('.video-sound').forEach(button=>{button.dataset.on=String(accountSoundEnabled);button.textContent=accountSoundEnabled?'🔊':'🔇';button.title=accountSoundEnabled?'账号声音：当前开启，点击全部静音':'账号声音：当前静音，点击全部开启';});}
+  document.querySelectorAll('.video-sound').forEach(button=>button.addEventListener('click',event=>{event.stopPropagation();accountSoundEnabled=!accountSoundEnabled;localStorage.setItem('seaart-tv-account-sound',accountSoundEnabled?'on':'off');renderAccountSound();}));
+  renderAccountSound();
+
+  const taskSettingsTrigger=document.getElementById('taskSettingsTrigger');
+  const taskSettingsPopover=document.getElementById('taskSettingsPopover');
+  taskSettingsTrigger.addEventListener('click',event=>{event.stopPropagation();taskSettingsTrigger.classList.toggle('active');taskSettingsPopover.classList.toggle('show');});
+  taskSettingsPopover.addEventListener('click',event=>event.stopPropagation());
+  const multiResultNode=document.getElementById('multiResultNode');
+  let selectedResultCount=8;
+  const failedTaskSet=new Set([3,7]);
+  const resultTiles=[...document.querySelectorAll('.image-tile')];
+  const stackCells=[...document.querySelectorAll('.stack-cell[data-image]')];
+  function firstSuccessfulTask(count){for(let task=1;task<=count;task+=1){if(!failedTaskSet.has(task))return task;}return 1;}
+  function setMainImage(image){
+    if(failedTaskSet.has(image)||image>selectedResultCount)return;
+    document.querySelectorAll('.image-tile').forEach(tile=>{tile.classList.remove('main');tile.querySelector('.main-label')?.remove();const action=tile.querySelector('.set-main');if(action)action.textContent='设为主图';});
+    const tile=document.querySelector('.image-tile[data-image="'+image+'"]');
+    if(!tile)return;
+    tile.classList.add('main');
+    tile.insertAdjacentHTML('afterbegin','<span class="main-label">主图</span>');
+    tile.querySelector('.set-main').textContent='当前主图';
+    document.getElementById('mainImageText').textContent='主图 '+image;
+  }
+  function renderBatchFailureState(count){
+    const failedCount=[...failedTaskSet].filter(task=>task<=count).length;
+    const batchStatus=document.getElementById('batchStatus');
+    const retryBatch=document.getElementById('retryBatch');
+    if(!failedCount){
+      batchStatus.classList.remove('show');
+      retryBatch.classList.remove('show');
+      document.getElementById('resultCountTitle').textContent=count+' 个任务结果';
+      return;
+    }
+    batchStatus.classList.add('show');
+    retryBatch.classList.add('show');
+    batchStatus.textContent='本次共 '+count+' 个任务，其中 '+failedCount+' 个任务失败；如需重试，仅支持按本次任务批次触发。';
+    retryBatch.textContent='重试失败任务';
+    document.getElementById('resultCountTitle').textContent=count+' 个任务结果 · 失败 '+failedCount;
+  }
+  function renderVisibleTaskTiles(count){
+    resultTiles.forEach(tile=>{
+      const task=Number(tile.dataset.image);
+      tile.classList.toggle('hidden-tile',task>count);
+    });
+    stackCells.forEach(cell=>{
+      const task=Number(cell.dataset.image);
+      cell.classList.toggle('hidden-tile',task>Math.min(count,4));
+      cell.classList.toggle('failed-preview',failedTaskSet.has(task)&&task<=count);
+    });
+  }
+  function renderResultCount(count){
+    selectedResultCount=count;
+    multiResultNode.dataset.resultCount=String(count);
+    multiResultNode.classList.remove('count-1','count-2','count-3','count-4','count-5','count-6','count-7','count-8','result-animating');
+    multiResultNode.classList.add('count-'+count);
+    document.getElementById('taskCountSummary').textContent=count+'个';
+    document.getElementById('taskCost').textContent='⚡'+(count*67.5);
+    document.getElementById('resultCountBadge').textContent=count+' 个任务';
+    document.getElementById('expandResults').textContent='↗ '+count+'个';
+    renderVisibleTaskTiles(count);
+    renderBatchFailureState(count);
+    const currentMain=Number(document.getElementById('mainImageText').textContent.replace('主图 ',''));
+    if(currentMain>count||failedTaskSet.has(currentMain))setMainImage(firstSuccessfulTask(count));
+    void multiResultNode.offsetWidth;
+    multiResultNode.classList.add('result-animating');
+  }
+  document.querySelectorAll('#taskCountChoices [data-task-count]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('#taskCountChoices [data-task-count]').forEach(item=>item.classList.remove('active'));button.classList.add('active');renderResultCount(Number(button.dataset.taskCount));}));
+  document.getElementById('expandResults').addEventListener('click',()=>document.getElementById('multiResultNode').classList.add('expanded'));
+  document.getElementById('collapseResults').addEventListener('click',()=>document.getElementById('multiResultNode').classList.remove('expanded'));
+  document.querySelectorAll('.set-main').forEach(button=>button.addEventListener('click',()=>{const image=Number(button.dataset.main);if(image<=selectedResultCount)setMainImage(image);}));
+  document.getElementById('retryBatch').addEventListener('click',()=>{document.getElementById('batchStatus').textContent='重试会重新执行本次失败任务，不支持对单张图片单独重试。';});
+  renderResultCount(selectedResultCount);
+  document.addEventListener('click',event=>{if(!taskSettingsPopover.contains(event.target)&&event.target!==taskSettingsTrigger){taskSettingsPopover.classList.remove('show');taskSettingsTrigger.classList.remove('active');}});
+
+  const connectCanvas=document.getElementById('connectCanvas');
+  const sourceSelection=document.getElementById('sourceSelection');
+  const referenceAdd=document.getElementById('referenceAdd');
+  const referenceMenu=document.getElementById('referenceMenu');
+  const generatedReferenceNode=document.getElementById('generatedReferenceNode');
+  const connectToast=document.getElementById('connectToast');
+  const dragEdge=document.getElementById('dragEdge');
+  let referenceDrop={x:485,y:175};
+  let draggingReference=false;
+  document.getElementById('groupSelection').addEventListener('click',event=>{sourceSelection.classList.toggle('grouped');event.currentTarget.classList.toggle('active');event.currentTarget.textContent=sourceSelection.classList.contains('grouped')?'▣ 已打组':'▣ 打组';});
+  function canvasPoint(event){const rect=connectCanvas.getBoundingClientRect();return{x:event.clientX-rect.left,y:event.clientY-rect.top};}
+  function addPoint(){const canvasRect=connectCanvas.getBoundingClientRect();const rect=referenceAdd.getBoundingClientRect();return{x:rect.left-canvasRect.left+rect.width/2,y:rect.top-canvasRect.top+rect.height/2};}
+  function curve(start,end){const bend=Math.max(70,(end.x-start.x)*.45);return 'M '+start.x+' '+start.y+' C '+(start.x+bend)+' '+start.y+', '+(end.x-bend)+' '+end.y+', '+end.x+' '+end.y;}
+  function openReferenceMenu(point){const maxLeft=connectCanvas.clientWidth-234;const maxTop=connectCanvas.clientHeight-306;referenceMenu.style.left=Math.max(14,Math.min(point.x,maxLeft))+'px';referenceMenu.style.top=Math.max(70,Math.min(point.y,maxTop))+'px';referenceMenu.classList.add('show');referenceDrop={x:Math.max(285,Math.min(point.x,connectCanvas.clientWidth-585)),y:Math.max(250,Math.min(point.y-50,connectCanvas.clientHeight-245))};}
+  referenceAdd.addEventListener('click',event=>{event.stopPropagation();const start=addPoint();openReferenceMenu({x:start.x+28,y:start.y-80});});
+  referenceAdd.addEventListener('pointerdown',event=>{draggingReference=true;referenceAdd.setPointerCapture(event.pointerId);const start=addPoint();dragEdge.setAttribute('d',curve(start,start));event.preventDefault();});
+  referenceAdd.addEventListener('pointermove',event=>{if(!draggingReference)return;dragEdge.setAttribute('d',curve(addPoint(),canvasPoint(event)));});
+  referenceAdd.addEventListener('pointerup',event=>{if(!draggingReference)return;draggingReference=false;dragEdge.setAttribute('d','');const point=canvasPoint(event);const selectionRect=sourceSelection.getBoundingClientRect();const insideSelection=event.clientX>=selectionRect.left&&event.clientX<=selectionRect.right&&event.clientY>=selectionRect.top&&event.clientY<=selectionRect.bottom;const dropTarget=document.elementFromPoint(event.clientX,event.clientY);const blocked=dropTarget&&dropTarget.closest('.node,.generator-panel,.output-node,.bottom-tools,.selection-toolbar,.video-sound');if(!insideSelection&&!blocked&&point.y>70)openReferenceMenu(point);});
+  function drawReferenceEdges(){const canvasRect=connectCanvas.getBoundingClientRect();const targetRect=document.getElementById('generatedInput').getBoundingClientRect();const target={x:targetRect.left-canvasRect.left+4,y:targetRect.top-canvasRect.top+4};['sourceOne','sourceTwo','sourceThree'].forEach((id,index)=>{const rect=document.querySelector('#'+id+' .source-port').getBoundingClientRect();const start={x:rect.left-canvasRect.left+4,y:rect.top-canvasRect.top+4};document.getElementById('refEdge'+(index+1)).setAttribute('d',curve(start,target));});const panelRect=document.getElementById('generatedPanelOutput').getBoundingClientRect();const outputRect=document.getElementById('generatedOutputInput').getBoundingClientRect();document.getElementById('outputEdge').setAttribute('d',curve({x:panelRect.left-canvasRect.left+4,y:panelRect.top-canvasRect.top+4},{x:outputRect.left-canvasRect.left+4,y:outputRect.top-canvasRect.top+4}));}
+  document.querySelectorAll('[data-create-type]').forEach(option=>option.addEventListener('click',()=>{const isVideo=option.dataset.createType.includes('视频');document.getElementById('generatedOutputTitle').textContent='▶ '+option.dataset.createType.replace('生成','')+'节点';document.getElementById('generatedOutputSound').style.display=isVideo?'grid':'none';const panelLeft=Math.max(16,Math.min(referenceDrop.x,connectCanvas.clientWidth-581));const panelTop=Math.max(268,referenceDrop.y);generatedReferenceNode.style.left=panelLeft+'px';generatedReferenceNode.style.top=panelTop+'px';generatedReferenceNode.classList.add('show');const outputNode=document.getElementById('generatedOutputNode');outputNode.style.left=Math.round(panelLeft+(565-270)/2)+'px';outputNode.style.top=Math.max(72,panelTop-195)+'px';outputNode.classList.add('show');referenceMenu.classList.remove('show');requestAnimationFrame(drawReferenceEdges);connectToast.classList.add('show');setTimeout(()=>connectToast.classList.remove('show'),1800);}));
+  connectCanvas.addEventListener('click',event=>{if(!referenceMenu.contains(event.target)&&event.target!==referenceAdd)referenceMenu.classList.remove('show');});
+
+  document.querySelectorAll('.project-root').forEach(projectRoot=>{
+    const projectChip=projectRoot.querySelector('.project-chip');
+    const projectTitle=projectRoot.querySelector('.project-title');
+    const projectMenu=projectRoot.querySelector('.project-menu');
+    const myProjectsEntry=projectRoot.querySelector('.my-projects-entry');
+    const projectSubmenu=projectRoot.querySelector('.project-submenu');
+    const projectItems=[...projectRoot.querySelectorAll('.switch-project-item')];
+    projectChip.addEventListener('click',event=>{event.stopPropagation();document.querySelectorAll('.project-menu.show').forEach(menu=>{if(menu!==projectMenu)menu.classList.remove('show');});document.querySelectorAll('.project-submenu.show').forEach(menu=>{if(menu!==projectSubmenu)menu.classList.remove('show');});const opening=!projectMenu.classList.contains('show');projectMenu.classList.toggle('show',opening);projectSubmenu.classList.toggle('show',opening);});
+    myProjectsEntry.addEventListener('mouseenter',()=>projectSubmenu.classList.add('show'));
+    myProjectsEntry.addEventListener('click',event=>{event.stopPropagation();projectSubmenu.classList.toggle('show');});
+    projectItems.forEach(item=>item.addEventListener('click',()=>{projectTitle.textContent=item.dataset.project;projectItems.forEach(project=>{project.classList.remove('current');project.querySelector('small').textContent=project.dataset.status;});item.classList.add('current');item.querySelector('small').textContent='当前';projectMenu.classList.remove('show');projectSubmenu.classList.remove('show');}));
+    document.addEventListener('click',event=>{if(!projectRoot.contains(event.target)){projectMenu.classList.remove('show');projectSubmenu.classList.remove('show');}});
+  });
+const layoutCanvas=document.getElementById('layoutCanvas');
+const layoutBtn=document.getElementById('layoutBtn');
+const layoutConfirm=document.getElementById('layoutConfirm');
+const layoutNodeAnchor=document.getElementById('layoutNodeAnchor');
+let layoutSnapshot=null;
+function getLayoutNodes(){return [...layoutCanvas.querySelectorAll('.layout-node')];}
+function captureLayoutSnapshot(){return {nodes:getLayoutNodes().map(node=>node.cloneNode(true)),edgeMarkup:document.getElementById('layoutEdges').innerHTML,canvasClass:layoutCanvas.className};}
+function restoreLayoutSnapshot(){if(!layoutSnapshot)return;getLayoutNodes().forEach(node=>node.remove());layoutSnapshot.nodes.forEach(node=>layoutNodeAnchor.before(node.cloneNode(true)));document.getElementById('layoutEdges').innerHTML=layoutSnapshot.edgeMarkup;layoutCanvas.className=layoutSnapshot.canvasClass;}
+function drawLayoutEdges(){const canvasRect=layoutCanvas.getBoundingClientRect();if(!canvasRect.width)return;layoutCanvas.querySelectorAll('#layoutEdges path').forEach(path=>{const from=document.getElementById(path.dataset.from);const to=document.getElementById(path.dataset.to);if(!from||!to){path.style.display='none';return;}path.style.display='';const fromRect=from.getBoundingClientRect();const toRect=to.getBoundingClientRect();const start={x:fromRect.right-canvasRect.left,y:fromRect.top-canvasRect.top+fromRect.height/2};const end={x:toRect.left-canvasRect.left,y:toRect.top-canvasRect.top+toRect.height/2};const bend=Math.max(42,Math.abs(end.x-start.x)*.45);path.setAttribute('d','M '+start.x+' '+start.y+' C '+(start.x+bend)+' '+start.y+', '+(end.x-bend)+' '+end.y+', '+end.x+' '+end.y);});}
+function animateLayoutEdges(duration=520){const start=performance.now();function frame(now){drawLayoutEdges();if(now-start<duration)requestAnimationFrame(frame);}requestAnimationFrame(frame);}
+layoutBtn.addEventListener('click',()=>{if(layoutConfirm.classList.contains('show'))return;layoutSnapshot=captureLayoutSnapshot();getLayoutNodes().forEach(node=>{node.style.transition='all .45s ease';node.style.left=node.dataset.arrangedLeft||node.style.left;node.style.top=node.dataset.arrangedTop||node.style.top;});layoutCanvas.classList.add('layout-previewing');layoutConfirm.classList.add('show');animateLayoutEdges();});
+document.getElementById('restoreBtn').addEventListener('click',()=>{restoreLayoutSnapshot();layoutCanvas.classList.remove('layout-previewing');layoutConfirm.classList.remove('show');layoutSnapshot=null;animateLayoutEdges();});
+document.getElementById('keepBtn').addEventListener('click',()=>{layoutConfirm.classList.remove('show');layoutSnapshot=null;drawLayoutEdges();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&layoutConfirm.classList.contains('show'))document.getElementById('restoreBtn').click();});
+window.addEventListener('resize',drawLayoutEdges);
+
+  const drawer=document.getElementById('annotationDrawer');
+  const refBox=document.getElementById('refBox');
+  const noteInput=document.getElementById('noteInput');
+  const feedback=document.getElementById('feedback');
+  const noteList=document.getElementById('noteList');
+  const notes=[];
+  let currentRef=null;
+  document.getElementById('annotationLaunch').addEventListener('click',()=>{drawer.classList.add('open');document.body.classList.add('annotating');});
+  document.getElementById('closeDrawer').addEventListener('click',()=>{drawer.classList.remove('open');document.body.classList.remove('annotating');});
+  document.addEventListener('click',event=>{if(!document.body.classList.contains('annotating')||drawer.contains(event.target)||event.target.id==='annotationLaunch')return;const target=event.target.closest('[data-annotatable]');if(!target)return;currentRef={path:cssPath(target),label:target.dataset.annotatable||target.innerText.trim().slice(0,60)};refBox.textContent=`已引用：${currentRef.label}`;event.preventDefault();event.stopPropagation();},true);
+  document.addEventListener('mouseup',()=>{if(!document.body.classList.contains('annotating'))return;const text=window.getSelection().toString().trim();if(!text)return;currentRef={path:'text-selection',label:text.slice(0,100)};refBox.textContent=`已引用文字：${currentRef.label}`;});
+  document.getElementById('saveNote').addEventListener('click',()=>{if(!currentRef){feedback.textContent='缺少引用';return;}if(!noteInput.value.trim()){feedback.textContent='先写备注';return;}notes.push({ref:currentRef,note:noteInput.value.trim()});renderNotes();noteInput.value='';currentRef=null;refBox.textContent='点击页面中的标题、卡片或交互元素，或选中文字。';feedback.textContent='已保存';});
+  document.getElementById('exportNote').addEventListener('click',async()=>{const content=JSON.stringify({document:'SeaArt-TV核心体验优化-PRD',notes},null,2);try{await navigator.clipboard.writeText(content);feedback.textContent='已复制到剪贴板';}catch(error){noteInput.value=content;noteInput.select();feedback.textContent='复制失败，已放入输入框';}});
+  function renderNotes(){noteList.innerHTML=notes.map((item,index)=>`<div class="saved-note"><strong>${index+1}. ${escapeHtml(item.ref.label)}</strong>${escapeHtml(item.note)}</div>`).join('');}
+  function cssPath(element){const parts=[];let current=element;while(current&&current!==document.body){let part=current.tagName.toLowerCase();if(current.id){part+=`#${current.id}`;parts.unshift(part);break;}const siblings=[...current.parentElement.children].filter(item=>item.tagName===current.tagName);if(siblings.length>1)part+=`:nth-of-type(${siblings.indexOf(current)+1})`;parts.unshift(part);current=current.parentElement;}return parts.join(' > ');}
+  function escapeHtml(value){return value.replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));}
+</script>
+</body>
+</html>

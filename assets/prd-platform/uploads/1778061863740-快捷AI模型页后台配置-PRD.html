@@ -1,0 +1,271 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>快捷AI模型页后台配置 — PRD v0.2</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}:root{--bg:#0f0f13;--panel:#15151c;--panel2:#1b1b24;--line:#2a2a35;--text:#e5e7eb;--muted:#8b8b96;--sub:#cfd1d8;--purple:#7c3aed;--purple2:#a855f7;--blue:#60a5fa;--green:#34d399;--yellow:#facc15;--red:#fb7185}body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.65}.header{position:sticky;top:0;z-index:50;background:rgba(17,17,24,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.head-main{padding:20px 32px 12px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}.header h1{font-size:21px;font-weight:760}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--muted)}.tag{background:#7c3aed22;color:#c4b5fd;padding:2px 10px;border-radius:999px}.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid #373747;background:#1b1b24;color:#e5e7eb;cursor:pointer}.btn.primary{border:0;background:linear-gradient(135deg,var(--purple),var(--purple2));color:#fff;font-weight:700}.tabs{display:flex;gap:6px;overflow:auto;padding:0 32px 12px}.tab{border:1px solid transparent;background:transparent;color:#aeb0b8;padding:9px 14px;border-radius:10px;font-size:13px;white-space:nowrap;cursor:pointer}.tab.active{background:linear-gradient(135deg,rgba(124,58,237,.85),rgba(168,85,247,.65));color:#fff;border-color:rgba(216,180,254,.28)}.wrap{max-width:1180px;margin:0 auto;padding:28px 32px 80px}.section{display:none}.section.active{display:block}.card{background:rgba(21,21,28,.9);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}.card h2{font-size:17px;margin-bottom:12px;color:#fff}.card h3{font-size:14px;color:#d8b4fe;margin:20px 0 8px}.lead{font-size:14px;color:var(--sub);margin-bottom:12px}.note{font-size:12px;color:var(--muted);margin-top:8px}.callout{background:#171722;border:1px solid #303040;border-left:4px solid var(--purple);border-radius:12px;padding:14px;margin:12px 0;color:#d8dae2}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;border-radius:12px;overflow:hidden}th{background:#1e1e2e;color:#a78bfa;text-align:left;font-weight:680}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}td{color:#d6d8df}tr:hover td{background:rgba(255,255,255,.03)}ul{padding-left:18px;color:#d6d8df}.badge{display:inline-block;padding:1px 8px;border-radius:5px;font-size:11px;font-weight:650;margin-right:4px}.web{background:#1e40af33;color:#60a5fa}.h5{background:#065f4633;color:#34d399}.new{background:#7c3aed33;color:#a78bfa}.warn{background:#854d0e55;color:#fde68a}.proto-frame{width:calc(100vw - 64px);margin-left:calc((1180px - 100vw + 64px)/2);height:calc(100vh - 170px);min-height:780px;border:1px solid var(--line);border-radius:16px;background:#08080b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mock{border:1px solid #303040;border-radius:14px;background:#0b0b10;overflow:hidden;margin:14px 0}.mock-head{height:42px;background:#171722;border-bottom:1px solid #303040;display:flex;align-items:center;padding:0 14px;color:#c4b5fd;font-size:13px}.mock-body{padding:16px}.mock-row{display:grid;grid-template-columns:130px 1fr;gap:12px;margin-bottom:10px}.mock-label{color:#8b8b96;font-size:12px}.mock-field{min-height:32px;border-radius:8px;background:#111118;border:1px solid #343445;color:#d8dae2;padding:6px 10px;font-size:12px}.mock-tabs{display:flex;gap:8px;flex-wrap:wrap}.mock-tab{padding:7px 12px;border-radius:999px;background:#20202b;color:#d8dae2;font-size:12px}.state-table td:first-child{color:#f9a8d4;font-weight:650}.code{white-space:pre-wrap;background:#0b0b10;border:1px solid #303040;border-radius:12px;padding:14px;color:#d8dae2;font-size:12px;line-height:1.55}
+  </style>
+
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    <style data-prd-reviewer="style">
+      mark[data-prd-thread-id] {
+        background: rgba(110, 63, 243, 0.14);
+        border-bottom: 2px solid #6E3FF3;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+      h1 mark[data-prd-thread-id],
+      h2 mark[data-prd-thread-id],
+      h3 mark[data-prd-thread-id],
+      h4 mark[data-prd-thread-id] {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        border-radius: 0;
+      }
+      .prd-reviewer-selection-pop {
+        position: fixed;
+        display: none;
+        z-index: 2147483647;
+        transform: translate(-50%, calc(-100% - 10px));
+        background: #15151A;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.36);
+        padding: 6px;
+        font: 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      .prd-reviewer-selection-pop button {
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #6E3FF3 0%, #E948C5 100%);
+        padding: 7px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+<body>
+<header class="header">
+  <div class="head-main">
+    <div><h1>快捷 AI 模型页后台配置 PRD</h1><div class="meta"><span>版本 v0.2</span><span>2026-05-06</span><span class="tag">运营后台</span><span class="tag">快捷 AI</span><span>首个页面：Seedance 2.0</span></div></div>
+    <div class="tools"></div>
+  </div>
+  <nav class="tabs" id="tabs"><button class="tab active" data-tab="overview">PRD说明</button><button class="tab" data-tab="prototype">交互原型</button><button class="tab" data-tab="fields">字段规则</button><button class="tab" data-tab="frontend">前台规则</button><button class="tab" data-tab="scope">范围与后续</button><button class="tab" data-tab="changelog">变更记录</button></nav>
+</header>
+<main class="wrap">
+  <section class="section active" id="overview">
+    <div class="editable">
+      <div class="card"><h2>一、背景</h2><p class="lead">当前 Seedance 2.0 模型页需要承接新模型上线、热点流量和外部投放流量。现有运营后台已经支持配置页面中的作品内容，但页面基础信息、顶部 Hero、分类 Tab、页面 URL 等能力尚未组件化，导致后续每新增一个模型页都需要研发单独处理。</p><div class="callout">本期希望在现有运营后台页面基础上升级为「快捷 AI 模型页配置中心」，支持运营通过后台配置快速生成和维护多个模型页。</div></div>
+      <div class="card"><h2>二、目标</h2><table><tbody><tr><th>目标</th><th>说明</th></tr><tr><td>复用当前后台</td><td>当前后台已支持作品配置，本期优先在现有页面上扩展。</td></tr><tr><td>支持多模型</td><td>Seedance 只是第一个模型页，后续模型应通过同一套后台配置承接。</td></tr><tr><td>运营可配置</td><td>运营可配置页面文案、SEO slug、Hero、分类和作品。</td></tr><tr><td>前台自动生成</td><td>前台根据配置生成 `/zhCN/ai-tools/{slug}` 模型页。</td></tr><tr><td>Web / H5 复用</td><td>Web 和 H5 共用同一套配置，由前端适配展示样式。</td></tr></tbody></table></div>
+      <div class="card"><h2>三、后台整体结构</h2><div class="mock"><div class="mock-head">后台主结构</div><div class="mock-body"><div class="mock-row"><div class="mock-label">页面类型与模型</div><div class="mock-field">页面类型：模型页面｜Seedance 2.0｜Veo 3｜Kling｜＋新增模型页</div></div><div class="mock-row"><div class="mock-label">页面状态</div><div class="mock-field">已上线　https://www.seaart.ai/zhCN/ai-tools/seedance</div></div><div class="mock-tabs"><span class="mock-tab">基础信息</span><span class="mock-tab">Hero 配置</span><span class="mock-tab">分类配置</span><span class="mock-tab">作品配置</span><span class="mock-tab">发布预览</span></div></div></div><p class="lead">建议采用「页面类型切换 + 模型实例管理」结构。模型越来越多时，运营在「模型页面」内部通过模型 Chip 切换；Motion Control 页面保留入口但本期不设计。</p><table><tbody><tr><th>区域</th><th>说明</th></tr><tr><td>页面类型与模型管理区</td><td>快捷AI配置下分为 Motion Control 页面和模型页面；本期只设计模型页面。新增模型页在模型页面内部完成。</td></tr><tr><td>顶部状态栏</td><td>展示页面状态、页面 URL、预览、保存草稿、发布操作。</td></tr><tr><td>配置 Tab</td><td>复用现有顶部筛选 + 表格结构；筛选区只保留页面类型 / 模型名称等查询条件，不再同时出现「模型页」和「页面」。</td></tr></tbody></table></div>
+      <div class="card"><h2>四、模块说明</h2><table><tbody><tr><th>模块</th><th>类型</th><th>说明</th></tr><tr><td>模型实例管理</td><td><span class="badge new">新增</span></td><td>快捷AI配置下分为 Motion Control 页面和模型页面；本期只设计模型页面。模型切换和新增均在模型页面内部完成。</td></tr><tr><td>基础信息</td><td><span class="badge new">新增</span></td><td>配置模型名称、SEO slug、页面 URL、简介、状态和展示端。</td></tr><tr><td>Hero 配置</td><td><span class="badge new">新增</span></td><td>配置顶部文案、特色小块文案和背景色；背景配置保持简单，不做复杂背景类型。</td></tr><tr><td>分类配置</td><td><span class="badge new">新增</span></td><td>复用已有标签配置，只在当前页面调整展示位置和默认选中。</td></tr><tr><td>作品配置</td><td><span class="badge warn">复用扩展</span></td><td>复用现有作品配置，在批量新增中支持读取作品 URL（含自动读取封面/时长）。</td></tr></tbody></table></div>
+    <div class="card"><h2>五、本轮评审调整</h2><table><tbody><tr><th>调整点</th><th>处理方式</th></tr><tr><td>模型选择</td><td>去掉「模型页 / 页面」重复概念，改为页面类型 = 模型页面；模型切换放到页面内部模型 Chip 区，新增模型页也在该区域完成。</td></tr><tr><td>背景配置</td><td>去掉复杂背景类型，仅保留顶部背景色 / 辅助色选择。</td></tr><tr><td>分类配置</td><td>已有标签管理能力，本页面不新增 / 隐藏标签，只配置展示位置和默认选中。</td></tr><tr><td>作品配置</td><td>批量新增作品沿用现有能力，本期不单独设计批量读取 URL 模块。</td></tr></tbody></table></div><div class="card"><h2>六、页面层级调整</h2><table><tbody><tr><th>层级</th><th>说明</th></tr><tr><td>快捷AI配置</td><td>现有后台入口保持不变。</td></tr><tr><td>Motion Control 页面</td><td>快捷AI配置下的一个页面类型，本期不设计，仅保留入口概念。</td></tr><tr><td>模型页面</td><td>本期设计对象，用于配置 Seedance 2.0 及后续模型承接页。</td></tr><tr><td>模型实例</td><td>Seedance 2.0、Veo 3、Kling 等，在模型页面内部切换和新增。</td></tr></tbody></table></div></div>
+  </section>
+
+  <section class="section" id="prototype"><iframe class="proto-frame" srcdoc="<!DOCTYPE html>
+<html lang=&quot;zh-CN&quot;>
+<head>
+  <meta charset=&quot;UTF-8&quot;>
+  <meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1.0&quot;>
+  <title>快捷AI模型页后台配置 — 交互原型</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,&quot;PingFang SC&quot;,&quot;Microsoft YaHei&quot;,sans-serif;background:#f5f7fb;color:#1f2937;font-size:14px}.app{display:flex;min-height:100vh}.side{width:208px;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column}.side-top{height:48px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #eef0f4;font-weight:700}.nav{padding:12px 8px;flex:1}.search{height:32px;border:1px solid #d9dee8;border-radius:4px;padding:0 10px;color:#6b7280;display:flex;align-items:center;margin-bottom:12px}.group{height:36px;display:flex;align-items:center;gap:8px;color:#1677ff;font-weight:500;padding:0 10px;margin-bottom:4px}.nav-item{height:40px;border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:#374151;cursor:pointer}.nav-item.active{background:#1677ff;color:#fff}.nav-item.new{border:1px dashed #1677ff;color:#1677ff;background:#f0f7ff;margin-top:6px}.admin{height:44px;margin:8px;border:1px solid #d9dee8;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:6px}.main{flex:1;min-width:0}.global{height:40px;background:#eaf2ff;border-bottom:1px solid #dbe6f7;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#374151}.tabs{height:36px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:end;padding-left:24px}.page-tab{height:34px;padding:0 14px;display:flex;align-items:center;border-bottom:2px solid transparent;color:#4b5563}.page-tab.active{color:#1677ff;border-color:#1677ff}.filters{background:#fff;margin:12px 20px;padding:16px 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 16px}.page-switch{background:#fff;margin:12px 20px 0;padding:14px 20px;border-bottom:1px solid #eef0f4;display:flex;justify-content:space-between;align-items:center}.seg{display:flex;gap:8px}.seg-btn{height:34px;padding:0 16px;border:1px solid #d5dbe6;background:#fff;border-radius:4px;color:#374151;cursor:pointer}.seg-btn.active{background:#1677ff;color:#fff;border-color:#1677ff}.seg-btn.disabled{color:#9ca3af;background:#f5f7fb}.model-bar{background:#fff;margin:0 20px;padding:0 20px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.model-chip{height:32px;padding:0 12px;border:1px solid #d5dbe6;border-radius:999px;background:#fff;color:#4b5563;display:flex;align-items:center;gap:6px;cursor:pointer}.model-chip.active{background:#eaf2ff;border-color:#1677ff;color:#1677ff}.model-chip.add{border-style:dashed;color:#1677ff}.filter{height:30px;border:1px solid #d5dbe6;border-radius:4px;background:#fff;display:flex;align-items:center}.filter label{width:100px;height:100%;background:#f2f4f7;border-right:1px solid #d5dbe6;display:flex;align-items:center;justify-content:center;color:#374151}.filter .val{flex:1;padding:0 12px;color:#6b7280}.filter.required label:after{content:'*';color:#ef4444;margin-left:2px}.filter.full{grid-column:span 2}.filter-actions{grid-column:span 2;display:flex;justify-content:flex-end;gap:12px}.btn{height:32px;border:1px solid #d5dbe6;background:#fff;border-radius:4px;padding:0 14px;color:#374151;cursor:pointer}.btn.primary{background:#1677ff;border-color:#1677ff;color:#fff}.btn.dashed{border-style:dashed;color:#1677ff}.table-wrap{background:#fff;margin:12px 20px;padding:28px 20px 20px}.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.tool-left{display:flex;gap:10px}.tool-right{display:flex;gap:14px;color:#374151;align-items:center}.table{width:100%;border-collapse:collapse;background:#fff}.table th{background:#f0f2f5;text-align:left;color:#2f3338;font-weight:650;height:44px;border-right:1px solid #dfe3ea;padding:0 16px}.table td{height:128px;border-bottom:1px solid #e5e7eb;padding:10px 16px;color:#5f6673;vertical-align:middle}.thumb{width:70px;height:100px;background:linear-gradient(160deg,#111827,#8b5cf6);border-radius:2px;display:flex;align-items:center;justify-content:center;color:#fff}.status{color:#52c41a}.ops{color:#1677ff;display:flex;gap:14px}.pager{height:48px;display:flex;justify-content:flex-end;align-items:center;gap:12px;color:#4b5563}.config-panel{background:#fff;margin:12px 20px;padding:18px 20px;border:1px solid #e5e7eb}.config-title{font-weight:700;margin-bottom:14px}.mini-grid{display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:12px}.mini-card{border:1px solid #dfe3ea;border-radius:6px;padding:12px;background:#fbfcff}.mini-card h4{font-size:13px;margin-bottom:8px}.field{height:32px;border:1px solid #d5dbe6;border-radius:4px;display:flex;align-items:center;padding:0 10px;color:#6b7280;background:#fff;margin-bottom:8px}.color-row{display:flex;gap:8px}.color{width:32px;height:32px;border-radius:4px;border:1px solid #d5dbe6;cursor:pointer;position:relative}.color.active{outline:2px solid #1677ff;outline-offset:2px}.color.active:after{content:&quot;✓&quot;;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}.color.p1{background:#7c3aed}.color.p2{background:#a855f7}.color.p3{background:#1677ff}.color.p4{background:#111827}.color.p5{background:#f97316}.tag-picker{display:flex;gap:8px;flex-wrap:wrap}.tag-pill{height:28px;padding:0 10px;border:1px solid #d5dbe6;border-radius:999px;display:flex;align-items:center;color:#4b5563;background:#fff}.tag-pill.on{background:#eaf2ff;border-color:#1677ff;color:#1677ff}.tag-pill input{width:44px;border:0;border-left:1px solid #d5dbe6;margin-left:8px;padding-left:8px;color:#6b7280}
+  .modal-mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:20;align-items:center;justify-content:center}.modal{width:520px;background:#fff;border-radius:8px;box-shadow:0 16px 40px rgba(0,0,0,.18);padding:20px}.modal h3{margin-bottom:14px}.modal-row{margin-bottom:12px}.modal-row label{display:block;color:#4b5563;margin-bottom:6px}.modal-row input{width:100%;height:34px;border:1px solid #d5dbe6;border-radius:4px;padding:0 10px}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}</style>
+</head>
+<body>
+<div class=&quot;app&quot;>
+  <aside class=&quot;side&quot;>
+    <div class=&quot;side-top&quot;>首页</div>
+    <div class=&quot;nav&quot;>
+      <div class=&quot;search&quot;>⌕ 快捷</div>
+      <div class=&quot;group&quot;>📁 默认分组</div>
+      <div class=&quot;nav-item active&quot;><span>快捷AI配置</span><span>⚙ ⋮</span></div>
+      <div style=&quot;padding:8px 14px 0;color:#8b95a7;font-size:12px;line-height:1.8&quot;>Motion Control 页面<br><b style=&quot;color:#1677ff&quot;>模型页面</b></div>
+    </div>
+    <div class=&quot;admin&quot;>⚙ 管理后台</div>
+  </aside>
+  <main class=&quot;main&quot;>
+    <div class=&quot;global&quot;><div>海艺　｜　易创　｜　数分　｜　智策</div><div>5月6日 周三 04:28:48 UTC+0　🔍 🔔 ⬇ ? 🤖</div></div>
+    <div class=&quot;tabs&quot;><div class=&quot;page-tab active&quot;>快捷AI配置 ×</div><div class=&quot;page-tab&quot;>标签管理 ×</div><div class=&quot;page-tab&quot;>分类管理 ×</div></div>
+    <section class=&quot;page-switch&quot;>
+      <div><b>快捷AI配置</b><span style=&quot;color:#8b95a7;margin-left:10px&quot;>当前设计：模型页面</span></div>
+      <div class=&quot;seg&quot;><button class=&quot;seg-btn disabled&quot;>Motion Control 页面</button><button class=&quot;seg-btn active&quot;>模型页面</button></div>
+    </section>
+    <section class=&quot;model-bar&quot;>
+      <div class=&quot;model-chip active&quot; data-model=&quot;seedance&quot;>Seedance 2.0　已上线</div>
+      <div class=&quot;model-chip&quot; data-model=&quot;veo&quot;>Veo 3　草稿</div>
+      <div class=&quot;model-chip&quot; data-model=&quot;kling&quot;>Kling　已下线</div>
+      <div class=&quot;model-chip add&quot; onclick=&quot;openCreateModal()&quot;>＋ 新增模型页</div>
+    </section>
+    <section class=&quot;filters&quot;>
+      <div class=&quot;filter required&quot;><label>页面类型</label><div class=&quot;val&quot;>模型页面</div></div>
+      <div class=&quot;filter&quot;><label>模型名称</label><div class=&quot;val&quot; id=&quot;filterModel&quot;>Seedance 2.0 ▾</div></div>
+      <div class=&quot;filter&quot;><label>分类标签</label><div class=&quot;val&quot;>请选择 ▾</div></div>
+      <div class=&quot;filter&quot;><label>素材 ID</label><div class=&quot;val&quot;></div></div>
+      <div class=&quot;filter&quot;><label>状态</label><div class=&quot;val&quot;>请选择 ▾</div></div>
+      <div class=&quot;filter&quot;><label>创建时间</label><div class=&quot;val&quot;>开始日期　-　结束日期</div></div>
+      <div class=&quot;filter&quot;><label>作者</label><div class=&quot;val&quot;></div></div>
+      <div class=&quot;filter-actions&quot;><button class=&quot;btn&quot;>↻</button><button class=&quot;btn&quot;>隐藏</button><button class=&quot;btn primary&quot;>查询</button></div>
+    </section>
+    <section class=&quot;config-panel&quot;>
+      <div class=&quot;config-title&quot;>模型页面配置（点击上方模型 Chip 可切换）</div>
+      <div class=&quot;mini-grid&quot;>
+        <div class=&quot;mini-card&quot;><h4>Hero 简化配置</h4><div class=&quot;field&quot;>状态标签：现已上市</div><div class=&quot;field&quot;>标题：SEEDANCE 2.0</div><div class=&quot;field&quot;>简介：模型简介文案</div><div class=&quot;field&quot;>特色小块文案：运动连贯性｜镜头逻辑｜序列稳定｜4K 画质</div><div style=&quot;font-size:12px;color:#6b7280;margin:8px 0&quot;>顶部背景色（可选色块）</div><div class=&quot;color-row&quot;><div class=&quot;color p1 active&quot;></div><div class=&quot;color p2&quot;></div><div class=&quot;color p3&quot;></div><div class=&quot;color p4&quot;></div><div class=&quot;color p5&quot;></div></div></div>
+        <div class=&quot;mini-card&quot;><h4>分类展示配置</h4><div style=&quot;font-size:12px;color:#6b7280;margin-bottom:8px&quot;>从已有标签中选择多个前台 Tab，并配置展示位置 / 默认选中</div><div class=&quot;tag-picker&quot;><span class=&quot;tag-pill on&quot;>热门（默认）<input value=&quot;1&quot;></span><span class=&quot;tag-pill on&quot;>变装<input value=&quot;2&quot;></span><span class=&quot;tag-pill on&quot;>转场<input value=&quot;3&quot;></span><span class=&quot;tag-pill&quot;>趣味玩法<input value=&quot;4&quot;></span><span class=&quot;tag-pill&quot;>电影级动态<input value=&quot;5&quot;></span></div></div>
+        <div class=&quot;mini-card&quot;><h4>链接配置</h4><div class=&quot;field&quot;>页面 URL：https://www.seaart.ai/zhCN/ai-tools/seedance</div><div class=&quot;field&quot;>SEO slug：seedance</div></div>
+      </div>
+    </section>
+    <section class=&quot;table-wrap&quot;>
+      <div class=&quot;toolbar&quot;><div class=&quot;tool-left&quot;></div><div class=&quot;tool-right&quot;><span>⛶ 全屏</span><span>🔗 接口</span><span>📋 日志</span><span>⚙ 表头</span><button class=&quot;btn primary&quot;>批量新增</button></div></div>
+      <table class=&quot;table&quot;><tr><th>ID</th><th>作者</th><th>页面</th><th>标签</th><th>name</th><th>url</th><th>duration</th><th>状态</th><th>Cover</th><th>操作</th></tr><tr><td>d...</td><td>Piii</td><td>动作模仿库</td><td>gestured...</td><td>dejavu</td><td><div class=&quot;thumb&quot;>▶</div></td><td>16</td><td class=&quot;status&quot;>上线</td><td><div class=&quot;thumb&quot;></div></td><td><div class=&quot;ops&quot;><span>编辑</span><span>删除</span></div></td></tr><tr><td>d...</td><td>Nemo</td><td>动作模仿库</td><td>gestured...</td><td>kisskiss</td><td><div class=&quot;thumb&quot;>▶</div></td><td>13</td><td class=&quot;status&quot;>上线</td><td><div class=&quot;thumb&quot;></div></td><td><div class=&quot;ops&quot;><span>编辑</span><span>删除</span></div></td></tr><tr><td>d...</td><td>WW</td><td>动作模仿库</td><td>dance</td><td>TT</td><td><div class=&quot;thumb&quot;>▶</div></td><td>33</td><td class=&quot;status&quot;>上线</td><td><div class=&quot;thumb&quot;></div></td><td><div class=&quot;ops&quot;><span>编辑</span><span>删除</span></div></td></tr></table>
+      <div class=&quot;pager&quot;>共 58 条　20条/页　1　2　3　前往 1 页</div>
+    </section>
+  </main>
+</div>
+
+<div class=&quot;modal-mask&quot; id=&quot;createModal&quot;><div class=&quot;modal&quot;><h3>新增模型页</h3><div class=&quot;modal-row&quot;><label>模型展示名称</label><input id=&quot;newModelName&quot; value=&quot;New Model&quot;></div><div class=&quot;modal-row&quot;><label>SEO slug</label><input value=&quot;new-model&quot;></div><div class=&quot;modal-row&quot;><label>简介</label><input value=&quot;用于承接新模型热点流量的快捷 AI 模型页&quot;></div><div class=&quot;modal-actions&quot;><button class=&quot;btn&quot; onclick=&quot;closeCreateModal()&quot;>取消</button><button class=&quot;btn primary&quot; onclick=&quot;createModel()&quot;>创建</button></div></div></div>
+<script>
+function openCreateModal(){document.getElementById(&quot;createModal&quot;).style.display=&quot;flex&quot;}
+function closeCreateModal(){document.getElementById(&quot;createModal&quot;).style.display=&quot;none&quot;}
+function createModel(){var name=document.getElementById(&quot;newModelName&quot;).value||&quot;New Model&quot;;var chip=document.createElement(&quot;div&quot;);chip.className=&quot;model-chip&quot;;chip.textContent=name+&quot;　草稿&quot;;chip.onclick=function(){selectModel(chip,name)};document.querySelector(&quot;.model-chip.add&quot;).before(chip);closeCreateModal();selectModel(chip,name)}
+function selectModel(el,name){document.querySelectorAll(&quot;.model-chip&quot;).forEach(function(x){x.classList.remove(&quot;active&quot;)});el.classList.add(&quot;active&quot;);document.getElementById(&quot;filterModel&quot;).textContent=name+&quot; ▾&quot;}
+document.querySelectorAll(&quot;.model-chip[data-model]&quot;).forEach(function(chip){chip.onclick=function(){selectModel(chip,chip.textContent.split(&quot;　&quot;)[0])}});
+document.querySelectorAll(&quot;.color&quot;).forEach(function(c){c.onclick=function(){document.querySelectorAll(&quot;.color&quot;).forEach(function(x){x.classList.remove(&quot;active&quot;)});c.classList.add(&quot;active&quot;)}});
+</script>
+</body>
+</html>
+"></iframe></section>
+
+  <section class="section" id="fields">
+    <div class="editable">
+      <div class="card"><h2>一、基础信息字段</h2><table><tbody><tr><th>字段</th><th>类型</th><th>是否必填</th><th>说明</th></tr><tr><td>模型页名称</td><td>文本</td><td>是</td><td>后台管理名称，例如 Seedance 2.0。</td></tr><tr><td>模型展示名称</td><td>文本</td><td>是</td><td>前台展示标题，例如 SEEDANCE 2.0。</td></tr><tr><td>SEO slug</td><td>文本</td><td>是</td><td>URL 标识，例如 seedance，支持配置。</td></tr><tr><td>页面 URL</td><td>只读文本</td><td>系统生成</td><td>根据 slug 自动生成，例如 `https://www.seaart.ai/zhCN/ai-tools/seedance`。</td></tr><tr><td>模型简介</td><td>多行文本</td><td>否</td><td>展示在 Hero 标题下方的一句话介绍。</td></tr><tr><td>页面状态</td><td>枚举</td><td>是</td><td>草稿 / 已上线 / 已下线。</td></tr><tr><td>展示端</td><td>多选</td><td>是</td><td>Web / H5，默认全选。</td></tr></tbody></table></div>
+      <div class="card"><h2>二、slug 规则</h2><table><tbody><tr><th>规则</th><th>说明</th></tr><tr><td>可配置</td><td>后台支持配置 slug。</td></tr><tr><td>唯一性</td><td>slug 必须全站唯一，保存时校验。</td></tr><tr><td>字符限制</td><td>建议仅支持小写英文、数字、短横线。</td></tr><tr><td>自动格式化</td><td>输入大写时可自动转小写；空格自动转短横线。</td></tr><tr><td>上线后锁定</td><td>页面上线后 slug 默认锁定，避免影响 SEO、外部投放链接和搜索收录。</td></tr><tr><td>修改确认</td><td>已上线页面如需修改 slug，需要二次确认并提示风险。</td></tr></tbody></table><div class="callout">页面 URL = `https://www.seaart.ai/{locale}/ai-tools/{slug}`。本期后台先展示默认语言 URL。</div></div>
+      <div class="card"><h2>三、Hero 字段</h2><table><tbody><tr><th>字段</th><th>类型</th><th>说明</th></tr><tr><td>状态标签</td><td>文本</td><td>模型名称上方的小标签，例如「现已上市」。</td></tr><tr><td>主标题</td><td>文本</td><td>默认取模型展示名称，可单独覆盖。</td></tr><tr><td>简介文案</td><td>多行文本</td><td>默认取模型简介，可单独覆盖。</td></tr><tr><td>顶部背景色</td><td>可选色块</td><td>使用预设色块选择，不开放复杂背景类型。</td></tr><tr><td>辅助背景色</td><td>颜色值</td><td>可选，用于简单渐变效果。</td></tr><tr><td>特色小块文案</td><td>文本列表</td><td>纯文案标签，最多 5 个，不支持 icon，例如运动连贯性、镜头逻辑、序列稳定、4K 画质。</td></tr></tbody></table><div class="callout">能力标签示例：运动连贯性｜镜头逻辑｜序列稳定｜4K 画质。不配置时前台不展示该模块。</div></div>
+      <div class="card"><h2>四、分类字段</h2><table><tbody><tr><th>字段</th><th>说明</th></tr><tr><td>分类名称</td><td>前台展示名称。</td></tr><tr><td>来源标签</td><td>从已有标签配置中选择，不在本页面新增标签。</td></tr><tr><td>展示位置</td><td>控制该标签在前台 Tab 中的位置。</td></tr><tr><td>是否默认选中</td><td>同一模型页只能有一个默认选中标签；默认标签放在第一个标签项中展示，不单独展示。</td></tr><tr><td>展示状态</td><td>本期不在此处新增 / 隐藏标签；如需隐藏，到已有标签管理中处理。</td></tr><tr><td>绑定作品数量</td><td>系统统计，仅后台展示。</td></tr></tbody></table></div>
+      <div class="card"><h2>五、作品字段</h2><table><tbody><tr><th>字段</th><th>说明</th></tr><tr><td>作品 URL</td><td>运营直接配置作品素材链接。</td></tr><tr><td>封面 Cover</td><td>系统根据作品 URL 自动读取，支持手动替换。</td></tr><tr><td>时长 duration</td><td>系统根据作品 URL 自动读取视频时长，支持手动修正。</td></tr><tr><td>分类标签</td><td>选择已有标签，并配置展示位置 / 默认选中。</td></tr><tr><td>状态</td><td>上线 / 隐藏。</td></tr><tr><td>置顶 / 排序</td><td>控制前台展示顺序。</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="section" id="frontend">
+    <div class="editable">
+      <div class="card"><h2>一、前台访问规则</h2><table class="state-table"><tbody><tr><th>场景</th><th>规则</th></tr><tr><td>页面已上线</td><td>用户可访问页面 URL。</td></tr><tr><td>页面草稿</td><td>用户不可访问，仅后台预览可见。</td></tr><tr><td>页面已下线</td><td>用户不可访问或展示下线提示。</td></tr><tr><td>slug 不存在</td><td>展示 404。</td></tr></tbody></table></div>
+      <div class="card"><h2>二、Web / H5 展示规则</h2><table><tbody><tr><th>模块</th><th><span class="badge web">Web</span></th><th><span class="badge h5">H5</span></th></tr><tr><td>Hero</td><td>展示状态标签、标题、简介、能力标签和背景。</td><td>同配置，移动端压缩高度和换行。</td></tr><tr><td>分类 Tab</td><td>横向展示，默认选中后台配置分类。</td><td>横向滑动展示。</td></tr><tr><td>作品瀑布流</td><td>多列瀑布流。</td><td>双列瀑布流。</td></tr><tr><td>作品卡片</td><td>展示封面、时长，hover 展示同款按钮。</td><td>展示封面、时长，不依赖 hover。</td></tr><tr><td>点击作品</td><td>打开后台配置的作品链接。</td><td>打开后台配置的作品链接。</td></tr></tbody></table></div>
+      <div class="card"><h2>三、排序规则</h2><div class="callout">作品默认排序：置顶作品 &gt; 手动排序 &gt; 创建时间倒序。每个标签 Tab 内按同一套排序规则展示。</div><table><tbody><tr><th>规则</th><th>说明</th></tr><tr><td>置顶优先</td><td>置顶作品永远排在非置顶作品前。</td></tr><tr><td>手动排序</td><td>同一置顶状态下，按排序值从小到大排列。</td></tr><tr><td>创建时间兜底</td><td>未配置排序时，按创建时间倒序排列。</td></tr></tbody></table></div>
+      <div class="card"><h2>四、数据结构建议</h2><pre class="code">{
+  "pageId": "seedance_2",
+  "pageName": "Seedance 2.0",
+  "displayName": "SEEDANCE 2.0",
+  "slug": "seedance",
+  "pageUrl": "https://www.seaart.ai/zhCN/ai-tools/seedance",
+  "status": "online",
+  "platforms": ["web", "h5"],
+  "hero": {
+    "statusBadge": "现已上市",
+    "backgroundType": "gradient",
+    "capabilityTags": ["运动连贯性", "镜头逻辑", "序列稳定", "4K 画质"]
+  },
+  "categories": [{"categoryId": "all", "name": "全部", "sort": 0, "isDefault": true}],
+  "works": [{"workUrl": "video.mp4", "coverUrl": "cover.jpg", "duration": "16s", "targetUrl": "作品链接"}]
+}</pre></div>
+    </div>
+  </section>
+
+  <section class="section" id="scope">
+    <div class="editable">
+      <div class="grid"><div class="card"><h2>本期做</h2><ul><li>模型页面内的多模型实例切换管理</li><li>在模型页面内部新建 / 编辑 / 复制模型实例</li><li>配置模型展示名称、简介、SEO slug、页面状态</li><li>系统生成页面 URL</li><li>配置 Hero 背景、状态标签、特色小块纯文案</li><li>复用已有标签，仅配置标签展示位置和默认选中</li><li>批量新增作品沿用现有能力，本期不单独设计</li><li>自动读取作品封面和时长</li><li>配置作品链接、分类、状态、置顶、排序</li><li>页面预览、保存草稿、发布、下线</li></ul></div><div class="card"><h2>本期不做</h2><ul><li>能力标签 icon</li><li>复杂背景类型配置</li><li>在本页面新增 / 隐藏标签</li><li>自动推荐</li><li>自动分类</li><li>跨页面内容集合</li><li>复杂同款参数</li><li>数据看板</li><li>详情页重构</li></ul></div></div>
+      <div class="card"><h2>后续优化方向</h2><table><tbody><tr><th>方向</th><th>说明</th></tr><tr><td>自动分类</td><td>根据模型、标签、prompt 关键词、热度等规则自动归类作品。</td></tr><tr><td>作品池聚合</td><td>自动聚合同一模型下可展示作品，减少人工维护。</td></tr><tr><td>同款参数结构化</td><td>从一个作品链接升级为进入创作流所需参数。</td></tr><tr><td>跨页面复用</td><td>分类集合可被首页、探索页、详情页推荐位、活动页引用。</td></tr><tr><td>SEO 增强</td><td>支持 title、description、canonical、多语言 URL 等配置。</td></tr><tr><td>数据看板</td><td>查看页面 PV、点击作品、点击同款、转化等指标。</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="section" id="changelog">
+    <div class="editable">
+      <div class="card"><h2>变更记录</h2><table><tbody><tr><th>版本</th><th>日期</th><th>修改内容</th></tr><tr><td>v0.2</td><td>2026-05-06</td><td>根据评审意见调整原型：快捷AI配置下分 Motion Control 页面和模型页面，本期只设计模型页面；去掉模型页 / 页面重复，新增模型页改为页面内部弹窗；最终版：原型全屏展示；背景改为可选色块；分类支持多标签展示位置配置，默认标签直接放在第一个标签上；去掉单独批量新增作品模块和修改入口。</td></tr><tr><td>v0.1</td><td>2026-05-06</td><td>初版，定义快捷 AI 模型页后台配置中心方案。</td></tr></tbody></table></div>
+      <div class="card"><h2>待确认问题</h2><table><tbody><tr><th>问题</th><th>建议</th></tr><tr><td>作品链接具体承接到哪里？</td><td>本期先按「一个作品链接」配置，研发确认是详情页、原作品页还是创作流承接页。</td></tr><tr><td>slug 修改权限是否需要细分？</td><td>建议已上线后默认锁定，修改需二次确认；权限可按现有后台能力简化。</td></tr><tr><td>背景图是否本期必须支持？</td><td>如果研发成本高，本期可先仅支持纯色 / 渐变色。</td></tr></tbody></table></div>
+    </div>
+  </section>
+</main>
+<script>
+document.getElementById('tabs').addEventListener('click',function(e){var btn=e.target.closest('.tab');if(!btn)return;document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});document.querySelectorAll('.section').forEach(function(x){x.classList.remove('active')});btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});});
+</script>
+
+
+
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    <script data-prd-reviewer="config">
+      window.__PRD_REVIEWER_CONFIG__ = { prdId: 30 };
+    </script>
+    <script data-prd-reviewer="script" src="/js/prd-reviewer.js"></script>
+  </body></html>

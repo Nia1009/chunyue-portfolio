@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5月1期需求总览</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin:0; background:#08080b; color:#f8fafc; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif; line-height:1.7; }
+    main { max-width:960px; margin:0 auto; padding:56px 36px 80px; }
+    .eyebrow { color:#a78bfa; font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+    h1 { font-size:34px; line-height:1.2; margin:12px 0 10px; }
+    .meta { color:rgba(255,255,255,.48); font-size:13px; margin-bottom:28px; }
+    section { background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:24px; box-shadow:0 24px 60px rgba(0,0,0,.28); }
+    .prd-description { margin:0; white-space:pre-wrap; line-height:1.62; }
+    figure { margin:18px 0; border:1px solid rgba(255,255,255,.1); border-radius:16px; overflow:hidden; background:#111118; }
+    img { display:block; width:100%; height:auto; }
+    figcaption { padding:10px 14px; color:rgba(255,255,255,.5); font-size:12px; }
+  </style>
+
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    <style data-prd-reviewer="style">
+      mark[data-prd-thread-id] {
+        background: rgba(110, 63, 243, 0.14);
+        border-bottom: 2px solid #6E3FF3;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+      h1 mark[data-prd-thread-id],
+      h2 mark[data-prd-thread-id],
+      h3 mark[data-prd-thread-id],
+      h4 mark[data-prd-thread-id] {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        border-radius: 0;
+      }
+      .prd-reviewer-selection-pop {
+        position: fixed;
+        display: none;
+        z-index: 2147483647;
+        transform: translate(-50%, calc(-100% - 10px));
+        background: #15151A;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.36);
+        padding: 6px;
+        font: 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      .prd-reviewer-selection-pop button {
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #6E3FF3 0%, #E948C5 100%);
+        padding: 7px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+<body>
+  <main>
+    <div class="eyebrow">SeaArt PRD</div>
+    <h1>5月1期需求总览</h1>
+    <div class="meta">创建人：红中（产品） · 2026/5/6 17:33:54</div>
+    <section>
+      <div class="prd-description">一.h5创作流（视频）输入框优化，凸显首尾帧，图生文生合并，结构化拆分，游客流程
+
+需求目的：整合输入框结构，以供各个公共场景调用，该需求整体规划分阶段进行
+
+阶段一（5月1期）：打造通用输入框，将其改成结构化的，精细化的调用，需支持以下规则：
+
+分端：web+h5（确定调用的端）
+
+分模态：AI生图/AI视频（确定调用的模态）
+
+分模型：（确定调用的模型范围，1.选取多个模型id，交互方式为下拉 2.选取全模型，打开三合一弹窗）
+
+分子功能：根据选择的模型，取全部或部分子功能，作顶部tab或下拉tab切换（ab功能）
+
+参数交互web：
+</div>
+        <figure>
+          <img src="./1778054105614-5月1期需求总览-assets/screenshot-1-fab827bc.png" alt="截图 1">
+          <figcaption>截图 1</figcaption>
+        </figure><div class="prd-description">
+输入框底部展示分辨率选项及秒数，比例和生成数量收到二级弹窗，点击查看更多展开到侧边栏
+
+此处有ab控制输入框展示（web_inputbar_video_v2 === 'B’）：子功能切换为顶部tab切换或输入框底部下拉切换
+
+二.输入框首尾帧、游客流程优化
+
+参数交互h5:
+</div>
+        <figure>
+          <img src="./1778054105614-5月1期需求总览-assets/screenshot-2-85aa2b24.png" alt="截图 2">
+          <figcaption>截图 2</figcaption>
+        </figure><div class="prd-description">
+输入框底部展示分辨率选项及秒数，点击页面底部唤起参数面板，位置锚定到生成模式及秒数区域
+
+此处有ab控制输入框展示（h5_inputbar_video_v2 === 'B’）：子功能切换为顶部tab切换或输入框底部下拉切换
+
+首尾帧交互优化：
+</div>
+        <figure>
+          <img src="./1778054105614-5月1期需求总览-assets/screenshot-3-9de197f3.png" alt="截图 3">
+          <figcaption>截图 3</figcaption>
+        </figure><div class="prd-description">
+将web和h5的图生视频样式调整为上下结构，若配置支持首尾帧，则输入框同时展示首帧和尾帧框，支持切换，该场景与参数面板的图片填充状态联动
+
+游客流程：
+
+该通用输入框适配以下游客流程逻辑：
+
+场景：参考生视频、图生视频、文生视频、改视频、文生图、改图
+1.适配游客免费五次上传逻辑（参考生视频、图生视频、改图）
+2.游客状态下点击发送时，需自动投递任务
+
+阶段2:（5月2期）：输入框与h5参数作UI优化，图生/文生配置合并，重构三合一支持公区调用，（下期）
+
+三.三合一弹窗新增收藏：
+</div>
+        <figure>
+          <img src="./1778054105614-5月1期需求总览-assets/screenshot-4-8e5ee2b1.png" alt="截图 4">
+          <figcaption>截图 4</figcaption>
+        </figure><div class="prd-description">
+1.h5右上角新增收藏按钮，点击后收藏该模型到默认文件夹同时展示已收藏状态（等同模型页面的收藏）
+2.web+h5：带原生音效的模型，展示音频icon（快速支持新增字段音效标识，放到模型纬度）推荐位，瀑布流，收藏，我的，最近使用，搜索
+
+四.通用上传弹窗新增主体
+</div>
+        <figure>
+          <img src="./1778054105614-5月1期需求总览-assets/screenshot-5-5bf7e633.png" alt="截图 5">
+          <figcaption>截图 5</figcaption>
+        </figure><div class="prd-description">
+web+h5
+生图/视频
+通用上传弹窗新增主体，取主体库下我的/官方/社区三个tab的数据作为二级分类
+
+默认选中我的，空数据情况下选中官方，选中社区时，有对应的三级分类</div>
+      
+    </section>
+  </main>
+
+
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    <script data-prd-reviewer="config">
+      window.__PRD_REVIEWER_CONFIG__ = { prdId: 27 };
+    </script>
+    <script data-prd-reviewer="script" src="/js/prd-reviewer.js"></script>
+  </body></html>

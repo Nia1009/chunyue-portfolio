@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seedance页面组件化 — PRD v1.1</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0b0b10;--panel:#15151c;--line:#2b2b38;--text:#f3f4f6;--muted:#9ca3af;--sub:#d1d5db;--purple:#a855f7;--purple2:#7c3aed;--blue:#60a5fa;--green:#34d399;--yellow:#facc15;--red:#fb7185}
+    body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+    .header{position:sticky;top:0;z-index:50;background:rgba(11,11,16,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .header-main{padding:22px 32px 14px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start}
+    h1{font-size:22px;font-weight:760}.desc{font-size:13px;color:var(--muted);margin-top:6px}.meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.tag{height:24px;padding:0 10px;border-radius:999px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.28);color:#d8b4fe;font-size:12px;display:inline-flex;align-items:center}
+    .tabs{display:flex;gap:4px;overflow:auto;padding:0 32px 12px}.tab{border:1px solid transparent;background:transparent;color:var(--muted);padding:9px 14px;border-radius:10px;font-size:13px;white-space:nowrap;cursor:pointer}.tab.active{background:linear-gradient(135deg,rgba(124,58,237,.75),rgba(168,85,247,.6));color:#fff;border-color:rgba(216,180,254,.28)}
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 32px 80px}.section{display:none}.section.active{display:block}.card{background:rgba(21,21,28,.88);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}h2{font-size:18px;margin-bottom:12px}h3{font-size:15px;margin:20px 0 10px}.lead{font-size:14px;color:var(--sub);margin-bottom:12px}.note{font-size:12px;color:var(--muted);margin-top:8px}
+    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;border-radius:12px;overflow:hidden}th{background:#20202b;color:#d8b4fe;text-align:left;font-weight:680}th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}td{color:#d6d8df}tr:hover td{background:rgba(255,255,255,.03)}
+    .badge{display:inline-block;padding:2px 8px;border-radius:7px;font-size:11px;font-weight:650;margin-right:5px}.web{background:rgba(96,165,250,.15);color:#93c5fd}.h5{background:rgba(52,211,153,.14);color:#86efac}.new{background:rgba(168,85,247,.16);color:#d8b4fe}.warn{background:rgba(250,204,21,.14);color:#fde68a}
+    .preview{border-radius:16px;border:1px solid #2f2f3b;overflow:hidden;background:#0f0f14}.hero{height:150px;background:radial-gradient(circle at 50% 0,rgba(190,107,255,.9),rgba(117,62,180,.45) 36%,#111 82%);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}.hero h3{font-size:30px;margin:0}.hero span{color:#c084fc}.hero p{font-size:12px;color:#e5e7eb;margin-top:6px}.mock-tabs{display:flex;gap:18px;padding:12px 14px;overflow:hidden;font-size:13px;color:#aeb0b8;background:#101014}.mock-tabs .on{color:#fff;border:1px solid #fff;border-radius:9px;padding:4px 12px;margin-top:-4px}.mock-grid{columns:4 150px;column-gap:10px;padding:12px}.work{break-inside:avoid;height:var(--h);margin-bottom:10px;border-radius:12px;background:linear-gradient(135deg,var(--c1),var(--c2));position:relative;overflow:hidden}.work:after{content:"16s";position:absolute;left:8px;top:8px;background:rgba(255,255,255,.45);border-radius:6px;padding:1px 6px;color:#fff;font-size:12px;font-weight:700}.same{position:absolute;left:10px;right:10px;bottom:10px;height:36px;border-radius:9px;background:linear-gradient(135deg,#a855f7,#b85cf6);display:flex;align-items:center;justify-content:center;font-weight:700;opacity:0}.work:hover .same{opacity:1}.phone{width:260px;border:1px solid #2d2d38;border-radius:22px;background:#050507;padding:8px;margin:auto}.phone-in{height:520px;border-radius:16px;overflow:hidden;background:#0a0a0d}.m-head{height:36px;border-bottom:1px solid #20202a;display:flex;align-items:center;padding:0 8px;font-size:11px}.m-hero{height:150px;background:radial-gradient(circle at 50% 0,rgba(190,107,255,.85),rgba(117,62,180,.35) 38%,#101014 82%);text-align:center;padding:24px 8px}.m-hero h3{font-size:24px;margin:0}.m-tabs{display:flex;gap:14px;overflow:hidden;padding:10px 8px;font-size:12px}.m-tabs .on{border:1px solid #fff;border-radius:8px;padding:4px 10px;margin-top:-4px}.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 8px}.m-work{height:var(--h);border-radius:9px;background:linear-gradient(135deg,var(--c1),var(--c2));position:relative}.m-work:after{content:"16s";position:absolute;left:6px;top:6px;background:rgba(255,255,255,.45);border-radius:5px;padding:0 5px;font-size:11px;font-weight:700}.flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.step{padding:9px 12px;border-radius:10px;background:#20202b;border:1px solid #303040;font-size:13px;color:#d6d8df}.hot{background:rgba(168,85,247,.16);border-color:rgba(168,85,247,.35);color:#f5e8ff}.arrow{color:#8b8b96}
+    .review-float{position:fixed;right:24px;bottom:24px;z-index:80;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font-size:20px;box-shadow:0 14px 34px rgba(124,58,237,.45);cursor:pointer}.rv-sidebar{position:fixed;right:0;top:0;bottom:0;width:340px;background:#111118;border-left:1px solid #2a2a35;transform:translateX(100%);transition:.22s;z-index:100;padding:18px;box-shadow:-20px 0 60px rgba(0,0,0,.35)}.rv-sidebar.open{transform:translateX(0)}.rv-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.rv-list{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 150px);overflow:auto}.rv-popup{position:fixed;z-index:120;display:none;background:#7c3aed;color:#fff;border-radius:8px;padding:7px 10px;font-size:12px;box-shadow:0 10px 24px rgba(0,0,0,.25);cursor:pointer}.rv-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:130;display:none;align-items:center;justify-content:center}.rv-box{width:420px;max-width:92vw;background:#171721;border:1px solid #303040;border-radius:16px;padding:18px}.rv-box textarea{width:100%;height:110px;background:#0d0d12;border:1px solid #333346;border-radius:10px;color:#fff;padding:10px;margin-top:12px;resize:none}.rv-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}.rv-actions button{border:0;border-radius:8px;padding:8px 14px;color:#fff;cursor:pointer}.ghost{background:#303040}.primary{background:#7c3aed}
+    @media(max-width:860px){.header-main{display:block;padding:18px}.meta{justify-content:flex-start;margin-top:10px}.tabs{padding:0 18px 10px}.wrap{padding:20px 18px 70px}.grid{grid-template-columns:1fr}.rv-sidebar{width:92vw}}
+  </style>
+
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    <style data-prd-reviewer="style">
+      mark[data-prd-thread-id] {
+        background: rgba(110, 63, 243, 0.14);
+        border-bottom: 2px solid #6E3FF3;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+      h1 mark[data-prd-thread-id],
+      h2 mark[data-prd-thread-id],
+      h3 mark[data-prd-thread-id],
+      h4 mark[data-prd-thread-id] {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        border-radius: 0;
+      }
+      .prd-reviewer-selection-pop {
+        position: fixed;
+        display: none;
+        z-index: 2147483647;
+        transform: translate(-50%, calc(-100% - 10px));
+        background: #15151A;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.36);
+        padding: 6px;
+        font: 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      .prd-reviewer-selection-pop button {
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #6E3FF3 0%, #E948C5 100%);
+        padding: 7px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+<body>
+  <div class="header">
+    <div class="header-main">
+      <div>
+        <h1>Seedance页面组件化</h1>
+        <div class="desc">模型上线后，通过后台配置快速生成一个可承接热点的模型页</div>
+      </div>
+      <div class="meta"><span class="tag">v1.3</span><span class="tag">2026-04-25</span><span class="tag">快捷AI</span><span class="tag">Web / H5</span></div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="scope">改动范围</button>
+      <button class="tab" data-tab="components">组件与样式</button>
+      <button class="tab" data-tab="console">后台配置</button>
+      <button class="tab" data-tab="rules">前台规则</button>
+      <button class="tab" data-tab="future">后续优化</button>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <section class="section active" id="scope">
+      <div class="card">
+        <h2>一、本次只做什么</h2>
+        <p class="lead">本次将 Seedance 2.0 页面中「模型展示 + 分类 + 作品流 + 详情入口 + 同款入口」组件化。之前 PRD 已说明过的详情页内容、提示词展示、翻译复制等能力，本次不重复展开。</p>
+        <table>
+          <tbody><tr><th>模块</th><th>本次组件化内容</th><th>不展开内容</th></tr>
+          <tr><td>页面生成</td><td>配置模型名称后自动生成模型页 URL</td><td>不写路由实现方案</td></tr>
+          <tr><td>顶部模型区</td><td>背景颜色、模型名称、模型简介、特色小块</td><td>不写品牌设计规范、动效细节</td></tr>
+          <tr><td>分类标签</td><td>后台配置标签，前台展示分类 Tab</td><td>不写推荐算法</td></tr>
+          <tr><td>作品瀑布流</td><td>后台人工配置作品，前台按分类展示</td><td>不写内容审核、数据指标</td></tr>
+          <tr><td>同款入口</td><td>Web 卡片 hover 展示同款；详情页展示同款</td><td>不写创作流内部逻辑</td></tr>
+          <tr><td>详情页入口</td><td>点击作品进入详情页 / 打开详情内容</td><td>详情页具体交互沿用之前 PRD</td></tr>
+        </tbody></table>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2>Web 目标样式</h2>
+          <div class="preview"><div class="hero"><div><h3><span>SEEDANCE</span> 2.0</h3><p>模型简介 + 特色小块</p></div></div><div class="mock-tabs"><span class="on">全部</span><span>热门</span><span>变装转场</span><span>趣味玩法</span></div><div class="mock-grid"><div class="work" style="--h:120px;--c1:#6bb6ff;--c2:#243140"><div class="same">同款</div></div><div class="work" style="--h:120px;--c1:#f0a2b3;--c2:#202129"><div class="same">同款</div></div><div class="work" style="--h:240px;--c1:#9cc9ff;--c2:#ffe1ea"><div class="same">同款</div></div><div class="work" style="--h:220px;--c1:#d8b4a0;--c2:#1f2937"><div class="same">同款</div></div></div></div>
+        </div>
+        <div class="card">
+          <h2>H5 目标样式</h2>
+          <div class="phone"><div class="phone-in"><div class="m-head">☰ SEAART.AI</div><div class="m-hero"><h3>SEEDANCE 2.0</h3><p>模型简介 + 特色小块</p></div><div class="m-tabs"><span class="on">全部</span><span>热门</span><span>变装转场</span></div><div class="m-grid"><div class="m-work" style="--h:92px;--c1:#6bb6ff;--c2:#1f2937"></div><div class="m-work" style="--h:92px;--c1:#f0a2b3;--c2:#111"></div><div class="m-work" style="--h:190px;--c1:#d8b4a0;--c2:#1f2937"></div><div class="m-work" style="--h:260px;--c1:#9cc9ff;--c2:#ffe1ea"></div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="components">
+      <div class="card">
+        <h2>二、组件归类与前端样式对应</h2>
+        <table>
+          <tbody><tr><th>页面区域</th><th>组件</th><th>前端样式 / 交互对应</th><th>配置来源</th></tr>
+          <tr><td>顶部背景</td><td>ModelHeroSection</td><td>页面顶部大背景；支持后台自定义主题色 / 渐变色；Web 居中大面积展示，H5 缩小高度适配首屏。</td><td>页面配置</td></tr>
+          <tr><td>模型状态</td><td>ModelStatusBadge</td><td>模型名称上方小胶囊，如「现已上市」。</td><td>后台配置</td></tr>
+          <tr><td>模型名字</td><td>ModelTitle</td><td>主标题，如 SEEDANCE 2.0；Web 字号更大，H5 居中压缩。</td><td>后台配置</td></tr>
+          <tr><td>模型简介</td><td>ModelDescription</td><td>标题下方一段简介；Web 单行/两行居中，H5 控制展示行数。</td><td>后台配置</td></tr>
+          <tr><td>特色小块</td><td>FeatureBadgeList / FeatureBadge</td><td>简介下方的小 icon + 文案标签，如运动连贯性、镜头逻辑、序列稳定、4K 画质。</td><td>后台配置</td></tr>
+          <tr><td>分类标签</td><td>CategoryTabs / CategoryTabItem</td><td>作品区上方横向 Tab；选中态白色描边；H5 超出横向滑动。</td><td>后台配置</td></tr>
+          <tr><td>作品瀑布流</td><td>WaterfallGallery</td><td>Web 多列瀑布流；H5 双列瀑布流；按作品封面比例自然排布。</td><td>后台作品池</td></tr>
+          <tr><td>作品卡片</td><td>WorkCard</td><td>圆角封面；左上角展示时长；支持图片/视频封面。</td><td>后台作品池</td></tr>
+          <tr><td>Hover 同款</td><td>UseSameButton</td><td>Web hover 卡片时展示紫色「同款」按钮；H5 不做 hover。</td><td>作品同款参数</td></tr>
+          <tr><td>详情入口</td><td>WorkDetailEntry</td><td>点击作品进入独立详情页 / 打开详情内容；详情页内容沿用之前 PRD。</td><td>seedance_2页面</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h2>三、组件层级</h2>
+        <table>
+          <tbody><tr><th>层级</th><th>组件</th><th>说明</th></tr>
+          <tr><td>页面组件</td><td>QuickAIToolPage</td><td>快捷 AI 通用模型页容器，模型上线后通过配置生成新页面。</td></tr>
+          <tr><td>页面组件</td><td>SeedanceToolPage</td><td>Seedance 2.0 的页面配置实例。</td></tr>
+          <tr><td>区块组件</td><td>ModelHeroSection</td><td>负责顶部背景和模型信息。</td></tr>
+          <tr><td>区块组件</td><td>CategoryTabs</td><td>负责分类展示与切换。</td></tr>
+          <tr><td>区块组件</td><td>WaterfallGallery</td><td>负责作品瀑布流布局。</td></tr>
+          <tr><td>基础组件</td><td>FeatureBadge / WorkCard / UseSameButton</td><td>可在其他快捷 AI 页面复用。</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+
+    <section class="section" id="console">
+      <div class="card">
+        <h2>四、后台配置字段对应</h2>
+        <p class="lead"><span class="badge new">后台</span>入口：运营中心 → 功能导航 → 快捷AI配置。目标是模型一上线，运营可通过配置快速生成一个模型页，用于承接热点流量。作品内容全部后台人工配置，不走算法推荐。</p>
+        <table>
+          <tbody><tr><th>后台字段</th><th>用途</th><th>前台对应</th></tr>
+          <tr><td>页面</td><td>选择或新建模型页，如 Seedance 2.0</td><td>控制该批配置展示在哪个快捷 AI 模型页</td></tr>
+          <tr><td>模型名称</td><td>填写模型展示名称，如 Seedance 2.0</td><td>前台标题 ModelTitle</td></tr>
+          <tr><td>URL slug</td><td>填写模型 URL 标识，如 seedance；也可由模型名称自动生成</td><td>生成页面地址：/zhCN/ai-tools/{slug}</td></tr>
+          <tr><td>页面 URL</td><td>后台根据 slug 自动生成，不建议人工拼写</td><td>示例：https://www.seaart.ai/zhCN/ai-tools/seedance</td></tr>
+          <tr><td>模型简介</td><td>填写一句话能力介绍</td><td>前台 ModelDescription</td></tr>
+          <tr><td>主题色</td><td>配置顶部背景主色，可支持单色 / 渐变色</td><td>ModelHeroSection 顶部背景颜色</td></tr>
+          <tr><td>特色小块</td><td>配置 3-5 个能力标签，可含 icon + 文案</td><td>FeatureBadgeList</td></tr>
+          <tr><td>分类标签</td><td>配置作品所属分类</td><td>CategoryTabs 分类与瀑布流筛选</td></tr>
+          <tr><td>素材 ID</td><td>定位作品素材</td><td>后台管理使用，前台不直接展示</td></tr>
+          <tr><td>url</td><td>作品展示素材</td><td>WorkCard 媒体内容</td></tr>
+          <tr><td>Cover</td><td>作品封面</td><td>WorkCard 封面图</td></tr>
+          <tr><td>duration</td><td>视频时长</td><td>卡片左上角时长标签，如 16s</td></tr>
+          <tr><td>seedance_2页面</td><td>详情页来源链接</td><td>点击作品后进入对应详情页 / 详情内容</td></tr>
+          <tr><td>状态</td><td>上线 / 隐藏</td><td>仅上线内容前台展示</td></tr>
+          <tr><td>操作</td><td>编辑、删除、批量新增</td><td>维护前台作品池</td></tr>
+        </tbody></table>
+        <h3>后台怎么实现配置</h3>
+        <table>
+          <tbody><tr><th>配置层级</th><th>后台能力</th><th>说明</th></tr>
+          <tr><td>页面配置</td><td>新建 / 编辑模型页</td><td>配置模型名称、URL slug、模型简介、主题色、特色小块、状态。页面上线后自动生成 /zhCN/ai-tools/{slug}。</td></tr>
+          <tr><td>分类配置</td><td>维护分类 Tab</td><td>为当前模型页配置分类名称、展示顺序、是否默认展示。默认需要有「全部」。</td></tr>
+          <tr><td>作品配置</td><td>绑定作品素材</td><td>为当前模型页和分类绑定作品，配置 url、Cover、duration、seedance_2页面、状态。</td></tr>
+          <tr><td>上线控制</td><td>页面状态 + 作品状态</td><td>页面上线后用户可访问；仅上线作品进入前台瀑布流。隐藏状态不展示。</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+
+    <section class="section" id="rules">
+      <div class="card">
+        <h2>五、前台规则</h2>
+        <table>
+          <tbody><tr><th>场景</th><th>Web</th><th>H5</th></tr>
+          <tr><td>分类展示</td><td>横向展示，默认选中「全部」。</td><td>横向滑动，默认选中「全部」。</td></tr>
+          <tr><td>作品瀑布流</td><td>多列瀑布流。</td><td>双列瀑布流。</td></tr>
+          <tr><td>点击作品</td><td>进入 / 打开作品详情内容。</td><td>进入独立详情页，不再描述为底部拉起弹层。</td></tr>
+          <tr><td>同款入口</td><td>卡片 hover 展示同款；详情页也展示同款。</td><td>详情页展示同款。</td></tr>
+          <tr><td>点击同款</td><td>带着原作品参数进入视频创作流。</td><td>带着原作品参数进入视频创作流。</td></tr>
+          <tr><td>作品来源</td><td>全部后台人工配置。</td><td>全部后台人工配置。</td></tr>
+          <tr><td>页面 URL</td><td colspan="2">由后台根据 URL slug 生成，格式为 https://www.seaart.ai/zhCN/ai-tools/{模型slug}。</td></tr>
+          <tr><td>页面用途</td><td colspan="2">模型上线后可快速生成独立模型页，用于承接新模型热点和外部投放流量。</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h2>六、变更记录</h2>
+        <table>
+          <tbody><tr><th>版本</th><th>日期</th><th>修改内容</th></tr>
+          <tr><td>v1.2</td><td>2026-04-25</td><td>补充后台页面配置实现：模型页可通过模型名称 / slug 自动生成 URL，支持顶部主题色自定义，支持模型上线后快速生成承接热点的模型页。</td></tr>
+          <tr><td>v1.1</td><td>2026-04-25</td><td>大幅删减文档，只保留组件归类、前端样式对应、后台字段和关键前台规则；修正 H5 为独立详情页；同款改为带原作品参数进入视频创作流。</td></tr>
+          <tr><td>v1.0</td><td>2026-04-25</td><td>初版。</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+
+    <section class="section" id="future">
+      <div class="card">
+        <h2>七、后续优化：标签规则自动分类与跨页面联动</h2>
+        <p class="lead">推荐后续将「后台人工配置作品」升级为「配置分类规则，系统自动从模型全量作品池聚合」。运营不再逐条维护作品，只维护分类规则，并保留少量人工干预能力。</p>
+        <table>
+          <tbody><tr><th>对象</th><th>推荐方案</th><th>说明</th></tr>
+          <tr><td>模型作品池</td><td>按模型自动聚合全量可展示作品</td><td>所有使用该模型生成、且满足展示条件的作品进入模型作品池。</td></tr>
+          <tr><td>分类标签</td><td>运营配置标签名称和排序</td><td>如热门、变装转场、趣味玩法、电影级动态、第一视角、剧情、宠物。</td></tr>
+          <tr><td>分类规则</td><td>运营配置筛选条件</td><td>系统根据模型、作品标签、prompt 关键词、热度、时间等规则自动归类。</td></tr>
+          <tr><td>人工干预</td><td>支持置顶、屏蔽、补充</td><td>自动分类保证效率，人工干预保证运营可控。</td></tr>
+          <tr><td>跨页面联动</td><td>沉淀为可复用内容集合</td><td>同一分类集合可被模型页、探索页、详情页推荐位、活动页引用。</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h2>推荐后台能力</h2>
+        <table>
+          <tbody><tr><th>配置层级</th><th>字段 / 能力</th><th>作用</th></tr>
+          <tr><td>页面配置</td><td>模型 ID、模型名称、slug、主题色、简介</td><td>生成模型承接页，并绑定该模型的全量作品池。</td></tr>
+          <tr><td>分类配置</td><td>分类名称、排序、默认选中、展示数量</td><td>控制前台 Tab 展示与每个分类的内容规模。</td></tr>
+          <tr><td>规则配置</td><td>作品标签、prompt 关键词、热度阈值、时间范围</td><td>自动从模型作品池中筛选作品进入分类。</td></tr>
+          <tr><td>排序配置</td><td>人工置顶 &gt; 热度分 &gt; 最新</td><td>保证重点内容优先展示，同时保持内容自动更新。</td></tr>
+          <tr><td>干预配置</td><td>置顶作品、屏蔽作品、补充作品</td><td>处理自动分类不准、重点内容需要运营控制的场景。</td></tr>
+          <tr><td>联动配置</td><td>是否允许其他页面引用该集合</td><td>让首页、探索页、详情页推荐位等页面复用同一批内容集合。</td></tr>
+        </tbody></table>
+      </div>
+      <div class="card">
+        <h2>推荐展示逻辑</h2>
+        <table>
+          <tbody><tr><th>规则</th><th>说明</th></tr>
+          <tr><td>实时更新</td><td>新作品满足分类规则后，可自动进入对应分类。</td></tr>
+          <tr><td>运营兜底</td><td>运营可手动屏蔽低质作品，也可补充未被规则命中的优质作品。</td></tr>
+          <tr><td>默认排序</td><td>建议使用：人工置顶 &gt; 热度分 &gt; 最新。</td></tr>
+          <tr><td>联动优先级</td><td>其他页面优先引用「分类集合」，比直接引用模型作品池更可控。</td></tr>
+          <tr><td>当前版本关系</td><td>当前版本先支持人工配置作品池；该方案作为后续优化，不影响本期交付。</td></tr>
+        </tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <button class="review-float" onclick="rvToggleSidebar()">✎</button>
+  
+  
+  
+
+  <script>
+    document.getElementById('tabs').addEventListener('click',function(e){var btn=e.target.closest('.tab');if(!btn)return;document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active')});document.querySelectorAll('.section').forEach(function(x){x.classList.remove('active')});btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});});
+  </script>
+  
+
+
+
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    <script data-prd-reviewer="config">
+      window.__PRD_REVIEWER_CONFIG__ = { prdId: 9 };
+    </script>
+    <script data-prd-reviewer="script" src="/js/prd-reviewer.js"></script>
+  </body></html>

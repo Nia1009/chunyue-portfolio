@@ -1,0 +1,564 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Makeup 自定义妆容 PRD v0.2</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    :root{--bg:#0f0f13;--panel:#171821;--panel2:#1f202b;--line:#2c2d38;--text:#f3f4f6;--sub:#d1d5db;--muted:#8b8f9c;--cyan:#22d3ee;--blue:#3b82f6;--chip:#242633;--chipOn:#164e63}
+    body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+
+    .header{position:sticky;top:0;z-index:40;background:rgba(17,17,24,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+    .head-main{padding:18px 32px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+    .header h1{font-size:20px;font-weight:760}
+    .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
+    .tag{background:#22d3ee22;color:#67e8f9;padding:2px 10px;border-radius:999px}
+
+    .wrap{max-width:1180px;margin:0 auto;padding:22px 32px 90px}
+
+    .sectionTitle{display:flex;align-items:center;justify-content:space-between;margin:20px 0 12px}
+    .sectionTitle h2{font-size:16px}
+    .note{color:var(--muted);font-size:12px}
+
+    .card{background:rgba(23,24,33,.92);border:1px solid var(--line);border-radius:16px;padding:18px}
+    .card + .card{margin-top:12px}
+    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px;border-radius:12px;overflow:hidden}
+    th{background:#1f2937;color:#67e8f9;text-align:left;font-weight:680}
+    th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+    td{color:#d6d8df}
+
+    /* Prototype shell */
+    .webWrap{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start} .annoCol{position:sticky;top:92px} .protoBoard{border-radius:16px;background:#070811;border:1px solid #252632;overflow:hidden}
+    .protoBody{padding:22px}
+
+    /* WEB modal（对齐线上 Quick Makeup 结构） */
+    .modal{max-width:1120px;margin:0 auto;background:#2a2c33;border-radius:22px;padding:18px 360px 16px 18px;box-shadow:0 18px 60px rgba(0,0,0,.4);position:relative}
+    .modalTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .modalTop .title{font-weight:800;font-size:18px}
+    .modalTop .close{opacity:.7}
+
+    .webGrid{display:grid;grid-template-columns:420px 1fr;gap:18px}
+
+    .uploadMain{height:520px;border-radius:18px;background:#1b1d22;display:flex;align-items:center;justify-content:center;position:relative}
+    .uploadMain .hint{color:#9aa0aa;text-align:center}
+    .uploadMain .icon{width:78px;height:78px;border-radius:18px;background:#2a2c33;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:34px}
+
+    .simRow{margin-top:12px;background:#1b1d22;border-radius:14px;padding:12px 12px 10px}
+    .simRowTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .seg{display:flex;gap:8px}
+    .seg button{height:28px;padding:0 12px;border-radius:10px;border:1px solid #3a3b48;background:#111827;color:#e5e7eb;cursor:pointer}
+    .seg button.on{border-color:#0ea5e9;background:#0b1220;color:#93c5fd}
+    .cost{display:none;margin-top:8px;padding:10px 10px;border-radius:10px;background:#0b1220;border:1px solid #23304a;color:#dbeafe;font-size:12px;line-height:1.6}
+
+    .looksHead{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px}
+    .looksHead b{font-size:14px}
+    .looksGrid{display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;max-height:476px;overflow:auto;padding-right:6px}
+    .look{height:122px;border-radius:14px;position:relative;overflow:hidden;border:2px solid transparent;cursor:pointer;background:linear-gradient(135deg,#334155,#111827)}
+    .look span{position:absolute;left:0;right:0;bottom:0;text-align:center;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.65));font-size:13px}
+    .look.on{border-color:#22d3ee;box-shadow:0 0 0 2px rgba(34,211,238,.22)}
+
+    .look.custom{background:#f8fafc;border-color:#e5e7eb;color:#111827}
+    .look.custom span{background:linear-gradient(transparent,rgba(255,255,255,.88));color:#111827}
+    .look.custom .plus{position:absolute;right:10px;top:10px;width:26px;height:26px;border-radius:8px;background:#fff;border:1px solid #e5e7eb;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900}
+
+    /* Custom panel（图一：自定义妆容展开区） */
+    .customPanel{display:none;margin-top:12px;border:1px solid #303342;background:#11131b;border-radius:16px;padding:14px}
+    .customTitle{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .customTitle b{font-size:14px}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{height:28px;padding:0 10px;border-radius:999px;background:var(--chip);color:#cfd1d8;display:flex;align-items:center;font-size:12px}
+    .chip.on{background:var(--chipOn);color:#67e8f9}
+
+    .customGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .drop{height:140px;border:1px dashed #4b5563;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#9ca3af;text-align:center;font-size:13px}
+    .drop b{color:#e5e7eb;margin-bottom:6px}
+
+    .limits{margin-top:12px;padding:12px;border-radius:12px;background:#0b1220;border:1px solid #23304a;color:#dbeafe;font-size:12px;line-height:1.6}
+
+    .actionBar{display:flex;justify-content:center;gap:16px;margin-top:16px}
+    .btnMain{width:300px;height:52px;border:0;border-radius:14px;background:linear-gradient(90deg,#3b82f6,#22d3ee);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+    .btnGhost{width:220px;height:52px;border:0;border-radius:14px;background:#22242b;color:#fff;font-weight:700;cursor:pointer}
+
+    /* Inline annotations */
+    .anno{position:relative;width:100%;background:rgba(17,24,39,.92);border:1px solid #303544;border-radius:14px;padding:12px 12px 10px;color:#d6d8df;font-size:12px;line-height:1.55;margin-bottom:12px}
+    .anno b{display:block;color:#67e8f9;margin-bottom:6px;font-size:12px}
+    .anno small{color:#9ca3af}
+    .a1{top:88px}.a2{top:240px}.a3{top:410px}.a4{top:560px}
+
+    /* H5 mock */
+    .phone{width:310px;border-radius:28px;background:#0b0b10;border:1px solid #2a2a35;padding:10px;margin:0 auto}
+    .phoneIn{border-radius:22px;overflow:hidden;background:#111118}
+    .h5Top{height:44px;display:flex;align-items:center;justify-content:center;position:relative;background:#0f1016;border-bottom:1px solid #222330}
+    .h5Top b{font-size:14px}
+    .h5Top .back{position:absolute;left:12px;opacity:.85}
+
+    .h5Preview{height:380px;background:linear-gradient(135deg,#334155,#111827);position:relative}
+    .h5Cam{position:absolute;right:12px;bottom:12px;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+
+    .h5Slider{padding:12px 14px;background:#0f1016;border-top:1px solid #222330}
+    .h5Row{display:flex;align-items:center;justify-content:space-between;color:#cfd1d8;font-size:12px}
+    .h5Track{height:5px;border-radius:999px;background:linear-gradient(90deg,#3b82f6 0 65%,#4b5563 65%);margin:10px 0 2px}
+
+    .h5Looks{padding:12px 14px}
+    .h5Looks h3{font-size:13px;margin-bottom:10px}
+    .h5Scroll{display:flex;gap:10px;overflow:auto;padding-bottom:6px}
+    .h5Card{width:84px;flex:0 0 auto}
+    .h5Thumb{width:84px;height:84px;border-radius:16px;background:linear-gradient(135deg,#64748b,#111827);position:relative;overflow:hidden}
+    .h5Name{font-size:11px;color:#cfd1d8;margin-top:6px;text-align:center}
+    .h5Upload{background:#f8fafc;color:#111827;border:2px solid #e5e7eb}
+    .h5Upload:before{content:'＋';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#111827}
+
+    .clickable{cursor:pointer}
+  
+    .pins{position:absolute;inset:0;pointer-events:none}
+    .pin{position:absolute;width:26px;height:26px;border-radius:999px;background:linear-gradient(135deg,#3b82f6,#22d3ee);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+    .pin.active{outline:2px solid rgba(255,255,255,.65);outline-offset:2px}
+    .webWrap{grid-template-columns:1fr 340px}
+    .annoCol{top:92px}
+    .fcard{background:rgba(17,24,39,.92);border:1px solid #303544;border-radius:14px;padding:12px 12px 10px;color:#d6d8df;font-size:12px;line-height:1.55;margin-bottom:12px;cursor:pointer}
+    .fcard:hover{border-color:rgba(34,211,238,.7)}
+    .fhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+    .fnum{width:22px;height:22px;border-radius:999px;background:#0b1220;border:1px solid #23304a;color:#93c5fd;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px}
+    .fhead b{color:#67e8f9;font-size:12px}
+    .fbody{color:#cfd6e6}
+    .hl{box-shadow:0 0 0 2px rgba(34,211,238,.55) inset, 0 0 0 2px rgba(34,211,238,.18)}
+
+  </style>
+
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    <style data-prd-reviewer="style">
+      mark[data-prd-thread-id] {
+        background: rgba(110, 63, 243, 0.14);
+        border-bottom: 2px solid #6E3FF3;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+      h1 mark[data-prd-thread-id],
+      h2 mark[data-prd-thread-id],
+      h3 mark[data-prd-thread-id],
+      h4 mark[data-prd-thread-id] {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        border-radius: 0;
+      }
+      .prd-reviewer-selection-pop {
+        position: fixed;
+        display: none;
+        z-index: 2147483647;
+        transform: translate(-50%, calc(-100% - 10px));
+        background: #15151A;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.36);
+        padding: 6px;
+        font: 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      .prd-reviewer-selection-pop button {
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #6E3FF3 0%, #E948C5 100%);
+        padding: 7px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+<body>
+  <header class="header">
+    <div class="head-main">
+      <div>
+        <h1>AI Makeup 自定义妆容 PRD</h1>
+        <div class="meta"><span>v0.2</span><span>2026-05-06</span><span class="tag">快捷AI</span><span class="tag">AI Makeup</span><span>路由：/ai-tools/ai-makeup</span></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="sectionTitle"><h2>交互原型（Web）</h2><div class="note">结构对齐线上 Quick Makeup（图二），自定义妆容在 Looks 最后一项，点击后展开图一面板。</div></div>
+    <div class="protoBoard">
+      <div class="protoBody">
+        <div class="webWrap">
+          <div class="modal">
+            <div class="pins" aria-hidden="true">
+              <div class="pin" id="pin-entry" data-anchor="#customLook" data-side="gutter">1</div>
+              <div class="pin" id="pin-target" data-anchor="#mainUpload" data-side="gutter">2</div>
+              <div class="pin" id="pin-limit" data-anchor="#customPanel .limits" data-side="gutter">3</div>
+              <div class="pin" id="pin-sim" data-anchor=".simRow" data-side="gutter">4</div>
+              <div class="pin" id="pin-create" data-anchor=".btnMain" data-side="gutter">5</div>
+            </div>
+
+            <div class="modalTop"><div class="title">Quick Makeup</div><div class="close">×</div></div>
+
+            <div class="webGrid">
+              <div style="position:relative">
+                <div class="uploadMain" id="mainUpload">
+                  <div class="hint">
+                    <div class="icon">☁</div>
+                    <div>上传图片（目标）</div>
+                    <div style="font-size:12px;margin-top:6px">默认模板仅支持图片</div>
+                  </div>
+                </div>
+
+                <div class="simRow">
+                  <div class="simRowTop"><b>相似度</b>
+                    <div class="seg">
+                      <button id="simLow" class="on">低</button>
+                      <button id="simHigh">高</button>
+                    </div>
+                  </div>
+                  <div style="font-size:12px;color:#8b8f9c">两档：低/高；选择高时展示预计消耗。</div>
+                  <div id="costHint" class="cost"><b style="color:#93c5fd">预计消耗</b>：根据素材类型与时长计算</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="looksHead"><b>Looks</b><span style="color:#8b8f9c;font-size:12px">点击切换模板</span></div>
+                <div class="looksGrid" id="looksGrid">
+                  <div class="look on" data-look="legend" style="background:linear-gradient(135deg,#f97316,#f9a8d4)"><span>Legend</span></div>
+                  <div class="look" data-look="ng" style="background:linear-gradient(135deg,#111827,#22d3ee)"><span>Naughty Girl</span></div>
+                  <div class="look" data-look="ny" style="background:linear-gradient(135deg,#60a5fa,#111827)"><span>New York</span></div>
+                  <div class="look" data-look="st" style="background:linear-gradient(135deg,#fda4af,#111827)"><span>Strawberry</span></div>
+                  <div class="look" data-look="y2k" style="background:linear-gradient(135deg,#a78bfa,#111827)"><span>Y2K</span></div>
+                  <div class="look custom" id="customLook" data-look="custom">
+                    <div class="plus">＋</div>
+                    <span>自定义妆容</span>
+                  </div>
+                </div>
+
+                <div class="customPanel" id="customPanel">
+                  <div class="customTitle"><b>自定义妆容</b><span style="color:#8b8f9c;font-size:12px">仅支持单人</span></div>
+                  <div class="customGrid">
+                    <div class="drop clickable" id="refUpload"><b>上传参考图（妆容/脸）</b><span>用于迁移妆容风格</span></div>
+                    <div class="drop" id="previewBox"><b>效果预览</b><span>展示预期效果</span></div>
+                  </div>
+                  <div class="chips" style="margin-top:12px">
+                    <span class="chip on">图片</span>
+                    <span class="chip on">GIF</span>
+                    <span class="chip on">视频</span>
+                    <span class="chip">仅支持单人</span>
+                  </div>
+                  <div class="limits">仅在选择【自定义妆容】后，目标素材支持上传 GIF/视频。视频：500MB / 10分钟以内；GIF：10MB 以内；图片：10MB 以内。点击上传后本地选择文件。</div>
+                </div>
+
+                <div class="actionBar">
+                  <button class="btnMain">开始生成</button>
+                  <button class="btnGhost">重置</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="annoCol">
+  <div class="fcard" data-target="pin-entry">
+    <div class="fhead"><span class="fnum">1</span><b>入口：自定义妆容</b></div>
+    <div class="fbody">入口隐藏在 Looks 列表最后一个「自定义妆容」（不做顶部切换）。点击后在右侧展开图一面板。</div>
+  </div>
+  <div class="fcard" data-target="pin-target">
+    <div class="fhead"><span class="fnum">2</span><b>目标素材上传</b></div>
+    <div class="fbody">默认模板仅支持图片；只有选择「自定义妆容」后，目标素材才允许 GIF/视频。</div>
+  </div>
+  <div class="fcard" data-target="pin-limit">
+    <div class="fhead"><span class="fnum">3</span><b>上传限制</b></div>
+    <div class="fbody">视频 500MB/10分钟；GIF 10MB；图片 10MB。超限直接提示不可上传。</div>
+  </div>
+  <div class="fcard" data-target="pin-sim">
+    <div class="fhead"><span class="fnum">4</span><b>相似度</b></div>
+    <div class="fbody">仅低/高两档；选择“高”才显示预计消耗。</div>
+  </div>
+  <div class="fcard" data-target="pin-create">
+    <div class="fhead"><span class="fnum">5</span><b>开始生成</b></div>
+    <div class="fbody">本期无右侧 History；生成完成后在结果区域展示并支持下载。</div>
+  </div>
+          </aside>
+        </div>
+
+    <div class="sectionTitle" style="margin-top:22px"><h2>交互原型（H5）</h2><div class="note">上传入口放 Looks 第一位（你给的样式）。</div></div>
+    <div class="card">
+      <div class="phone">
+        <div class="phoneIn">
+          <div class="h5Top"><span class="back">‹</span><b>AI Makeup</b></div>
+          <div class="h5Preview"><div class="h5Cam clickable" id="h5Upload">⬆</div></div>
+          <div class="h5Slider"><div class="h5Row"><span>相似度</span><span style="display:flex;gap:6px"><button id="h5SimLow" style="height:26px;padding:0 10px;border-radius:10px;border:1px solid #0ea5e9;background:#0b1220;color:#93c5fd;cursor:pointer">低</button><button id="h5SimHigh" style="height:26px;padding:0 10px;border-radius:10px;border:1px solid #374151;background:#111827;color:#e5e7eb;cursor:pointer">高</button></span></div><div style="font-size:11px;color:#8b8f9c;margin-top:8px">选择“高”显示预计消耗</div><div id="h5Cost" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #23304a;color:#dbeafe;font-size:12px;line-height:1.6"><b style="color:#93c5fd">预计消耗</b>：按素材类型/时长计算</div></div><div class="h5Looks">
+            <h3>Looks</h3>
+            <div class="h5Scroll">
+              <div class="h5Card clickable" id="h5UploadCard"><div class="h5Thumb h5Upload"></div><div class="h5Name">上传</div></div>
+              <div class="h5Card"><div class="h5Thumb"></div><div class="h5Name">Legend</div></div>
+              <div class="h5Card"><div class="h5Thumb" style="background:linear-gradient(135deg,#111827,#22d3ee)"></div><div class="h5Name">Naughty</div></div>
+              <div class="h5Card"><div class="h5Thumb" style="background:linear-gradient(135deg,#60a5fa,#111827)"></div><div class="h5Name">New York</div></div>
+              <div class="h5Card"><div class="h5Thumb" style="background:linear-gradient(135deg,#fda4af,#111827)"></div><div class="h5Name">Strawberry</div></div>
+              <div class="h5Card clickable" id="h5CustomCard"><div class="h5Thumb" style="background:#f8fafc;border:1px solid #e5e7eb;position:relative;display:flex;align-items:center;justify-content:center;color:#111827;font-weight:900;font-size:22px">＋</div><div class="h5Name">自定义妆容</div></div>
+            </div>
+            <div id="h5LimitHint" style="display:none;margin-top:10px;padding:10px;border-radius:12px;background:#0b1220;border:1px solid #23304a;color:#dbeafe;font-size:12px;line-height:1.6">仅在选择【自定义妆容】后，目标素材支持上传 GIF/视频。视频：500MB / 10分钟以内；GIF：10MB 以内；图片：10MB 以内。</div>
+          <div style="padding:12px 14px 16px"><button id="h5Create" style="width:100%;height:48px;border:0;border-radius:14px;background:linear-gradient(90deg,#3b82f6,#22d3ee);color:#fff;font-weight:800;font-size:15px;cursor:pointer">开始生成</button></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sectionTitle" style="margin-top:22px"><h2>核心规则（精简）</h2><div class="note">只保留研发必须知道的规则。</div></div>
+    <div class="card">
+      <table>
+        <tbody><tr><th>点</th><th>规则</th></tr>
+        <tr><td>入口</td><td>不新增顶部换脸/Face Swap；在 Looks 列表最后增加「自定义妆容」。</td></tr>
+        <tr><td>素材类型</td><td>默认模板仅图片；只有选择「自定义妆容」后，目标素材才允许 GIF/视频。</td></tr>
+        <tr><td>上传限制</td><td>视频 500MB/10分钟；GIF 10MB；图片 10MB。</td></tr>
+        <tr><td>相似度</td><td>仅低/高两档；选择高时展示预计消耗。</td></tr>
+        <tr><td>历史</td><td>本期右侧无 History；生成完成后结果区展示并支持下载。</td></tr>
+      </tbody></table>
+    </div>
+  </div></div></main>
+
+  <script>
+    (function(){
+      // file pickers
+      function bindPick(el, accept, onPicked){
+        if(!el) return;
+        el.classList.add('clickable');
+        var input=document.createElement('input');
+        input.type='file';
+        input.accept=accept || '';
+        input.style.display='none';
+        el.appendChild(input);
+        el.addEventListener('click',function(){input.click();});
+        input.addEventListener('change',function(){
+          var file=input.files && input.files[0];
+          if(file && onPicked) onPicked(file);
+        });
+        return {
+          input: input,
+          setAccept: function(v){ input.accept = v || ''; }
+        };
+      }
+
+      var mainPick = bindPick(document.getElementById('mainUpload'), '.png,.jpg,.jpeg,.webp', function(file){
+        var t=document.querySelector('#mainUpload .hint div:nth-child(2)');
+        if(t) t.textContent='已选择：'+file.name;
+      });
+
+      var refPick = bindPick(document.getElementById('refUpload'), '.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov', function(file){
+        var b=document.querySelector('#refUpload b');
+        if(b) b.textContent='已选择：'+file.name;
+      });
+
+      var h5MainPick = bindPick(document.getElementById('h5Upload'), '.png,.jpg,.jpeg,.webp', function(){});
+      var h5CardPick = bindPick(document.getElementById('h5UploadCard'), '.png,.jpg,.jpeg,.webp', function(){});
+
+      // looks switch
+      var looks=document.querySelectorAll('.look');
+      var customLook=document.getElementById('customLook');
+      var customPanel=document.getElementById('customPanel');
+      looks.forEach(function(l){
+        l.addEventListener('click',function(){
+          looks.forEach(function(x){x.classList.remove('on');});
+          l.classList.add('on');
+          var isCustom = (l===customLook);
+          if(customPanel) customPanel.style.display = isCustom ? 'block' : 'none';
+          if(mainPick && mainPick.setAccept){
+            mainPick.setAccept(isCustom ? '.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov' : '.png,.jpg,.jpeg,.webp');
+          }
+          if(window.__repositionPins) window.__repositionPins();
+        });
+      });
+
+      // similarity
+      var low=document.getElementById('simLow');
+      var high=document.getElementById('simHigh');
+      var cost=document.getElementById('costHint');
+      function setSim(v){
+        if(!low||!high) return;
+        if(v==='low'){
+          low.classList.add('on');
+          high.classList.remove('on');
+          if(cost) cost.style.display='none';
+        } else {
+          high.classList.add('on');
+          low.classList.remove('on');
+          if(cost) cost.style.display='block';
+        }
+      }
+      if(low) low.addEventListener('click',function(){setSim('low');});
+      if(high) high.addEventListener('click',function(){setSim('high');});
+      setSim('low');
+      // H5 similarity
+      var h5Low=document.getElementById('h5SimLow');
+      var h5High=document.getElementById('h5SimHigh');
+      var h5Cost=document.getElementById('h5Cost');
+      function setH5(v){
+        if(!h5Low||!h5High) return;
+        if(v==='low'){
+          h5Low.style.borderColor='#0ea5e9';h5Low.style.background='#0b1220';h5Low.style.color='#93c5fd';
+          h5High.style.borderColor='#374151';h5High.style.background='#111827';h5High.style.color='#e5e7eb';
+          if(h5Cost) h5Cost.style.display='none';
+        } else {
+          h5High.style.borderColor='#0ea5e9';h5High.style.background='#0b1220';h5High.style.color='#93c5fd';
+          h5Low.style.borderColor='#374151';h5Low.style.background='#111827';h5Low.style.color='#e5e7eb';
+          if(h5Cost) h5Cost.style.display='block';
+        }
+      }
+      if(h5Low) h5Low.addEventListener('click',function(){setH5('low')});
+      if(h5High) h5High.addEventListener('click',function(){setH5('high')});
+      setH5('low');
+
+      // H5 自定义妆容开关（隐藏式入口：Looks 最后一个）
+      (function(){
+        var h5Custom=document.getElementById('h5CustomCard');
+        var hint=document.getElementById('h5LimitHint');
+        if(!h5Custom) return;
+        var on=false;
+        function set(v){
+          on=!!v;
+          h5Custom.style.outline = on ? '2px solid rgba(34,211,238,.75)' : 'none';
+          if(hint) hint.style.display = on ? 'block' : 'none';
+          var acc = on ? '.png,.jpg,.jpeg,.webp,.gif,.mp4,.mov' : '.png,.jpg,.jpeg,.webp';
+          if(h5MainPick && h5MainPick.setAccept) h5MainPick.setAccept(acc);
+          if(h5CardPick && h5CardPick.setAccept) h5CardPick.setAccept(acc);
+        }
+        h5Custom.addEventListener('click',function(){ set(!on); });
+        set(false);
+      })();
+
+    })();
+  </script>
+
+<script>
+(function bindFeatureCards(){
+  var cards=document.querySelectorAll('.fcard');
+  function clear(){
+    document.querySelectorAll('.pin').forEach(function(p){p.classList.remove('active')});
+  }
+  cards.forEach(function(c){
+    var id=c.dataset.target;
+    c.addEventListener('mouseenter',function(){clear();var p=document.getElementById(id);if(p)p.classList.add('active');});
+    c.addEventListener('mouseleave',function(){clear();});
+    c.addEventListener('click',function(){clear();var p=document.getElementById(id);if(p)p.classList.add('active');});
+  });
+})();
+</script>
+
+<script>
+(function pinAutoPosition(){
+  function clamp(n, a, b){ return Math.max(a, Math.min(b, n)); }
+  function isVisible(el){
+    if(!el) return false;
+    var st=getComputedStyle(el);
+    return st.display!=='none' && st.visibility!=='hidden' && el.getClientRects().length>0;
+  }
+  function reposition(){
+    var modal=document.querySelector('.modal');
+    if(!modal) return;
+    var modalRect=modal.getBoundingClientRect();
+    document.querySelectorAll('.pin').forEach(function(pin){
+      pin.style.display='flex';
+      var sel=pin.dataset.anchor;
+      var anchor=sel ? modal.querySelector(sel) : null;
+      if(!anchor || !isVisible(anchor)) return;
+      var r=anchor.getBoundingClientRect();
+      var side=pin.dataset.side || 'gutter';
+      var x;
+      if(side==='right'){
+        x = (r.right - modalRect.left + 10);
+      } else if(side==='left'){
+        x = (r.left - modalRect.left - 14);
+      } else {
+        // gutter：尽量放在内容左侧边缘外，避免压到文字（允许负值）
+        x = (r.left - modalRect.left - 34);
+      }
+      var y = (r.top - modalRect.top + 8);
+      x = clamp(x, -28, modalRect.width - 32);
+      y = clamp(y, 6, modalRect.height - 32);
+      pin.style.left = x + 'px';
+      pin.style.top = y + 'px';
+    });
+  }
+  window.__repositionPins = reposition;
+  window.addEventListener('resize', reposition);
+  window.addEventListener('load', reposition);
+  // 初次渲染后再跑一次，避免字体加载导致偏移
+  setTimeout(reposition, 60);
+})();
+</script>
+
+
+
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    <script data-prd-reviewer="config">
+      window.__PRD_REVIEWER_CONFIG__ = { prdId: 29 };
+    </script>
+    <script data-prd-reviewer="script" src="/js/prd-reviewer.js"></script>
+  </body></html>

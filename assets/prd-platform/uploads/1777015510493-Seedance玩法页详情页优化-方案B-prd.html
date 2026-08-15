@@ -1,0 +1,704 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seedance 玩法页详情页优化 — 方案 B</title>
+<style>
+:root{--bg:#0D0D0D;--sf:#1A1A1A;--inp:#222;--ac:#8B5CF6;--acg:linear-gradient(135deg,#7C3AED,#A855F7);--t1:#FFF;--t2:#9CA3AF;--t3:#6B7280;--bd:rgba(255,255,255,.08);--blue:#3B82F6;--glass:rgba(0,0,0,.55);--glass-border:rgba(255,255,255,.1);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;background:#08080c;color:var(--t1);min-height:100vh;}
+
+.hd{padding:24px 40px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.hd-title{font-size:15px;font-weight:600;}
+.tag{font-size:11px;padding:3px 10px;border-radius:999px;font-weight:500;}
+.tag-p{background:rgba(139,92,246,.15);color:#A855F7;}
+.tag-b{background:rgba(59,130,246,.15);color:#3B82F6;}
+.tag-gray{background:rgba(255,255,255,.06);color:var(--t3);}
+
+.wrap{max-width:1000px;margin:0 auto;padding:0 40px 48px;}
+h3{font-size:14px;font-weight:600;margin:28px 0 10px;display:flex;align-items:center;gap:8px;}
+.p0{font-size:10px;padding:2px 8px;border-radius:999px;font-weight:600;background:rgba(239,68,68,.15);color:#ef4444;}
+p.sub{font-size:12px;color:var(--t3);line-height:1.6;margin-bottom:16px;}
+
+.tbl{width:100%;border-collapse:collapse;margin-bottom:20px;}
+.tbl th,.tbl td{padding:10px 14px;text-align:left;font-size:12px;border-bottom:1px solid var(--bd);}
+.tbl th{color:var(--t3);font-weight:500;background:rgba(255,255,255,.02);}
+.tbl td{color:var(--t2);}
+.tbl td:first-child{color:var(--t1);font-weight:500;}
+
+.note{padding:10px 14px;border-radius:8px;background:rgba(249,115,22,.06);border:1px solid rgba(249,115,22,.12);margin:12px 0;}
+.note p{font-size:12px;color:#fb923c;line-height:1.6;}
+.note strong{color:#f97316;}
+.info{padding:14px 16px;border-radius:10px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.12);margin:12px 0;}
+.info h4{font-size:12px;font-weight:600;color:#c4b5fd;margin-bottom:4px;}
+.info li{font-size:12px;color:var(--t2);line-height:1.6;padding-left:12px;position:relative;list-style:none;}
+.info li::before{content:'-';position:absolute;left:0;color:var(--ac);}
+
+/* ===== 标注 ===== */
+.hl-tag{position:absolute;font-size:9px;font-weight:600;padding:2px 8px;border-radius:4px;z-index:10;white-space:nowrap;pointer-events:none;}
+.hl-1{background:rgba(239,68,68,.9);color:#fff;}
+.hl-2{background:rgba(59,130,246,.9);color:#fff;}
+.hl-3{background:rgba(34,197,94,.9);color:#fff;}
+.hl-4{background:rgba(249,115,22,.9);color:#fff;}
+.hl-5{background:rgba(236,72,153,.9);color:#fff;}
+
+/* ===== Web 详情页 — 左右结构 ===== */
+.detail{width:100%;border-radius:14px;overflow:hidden;background:var(--bg);border:1px solid var(--bd);box-shadow:0 16px 48px rgba(0,0,0,.5);display:flex;margin:16px 0;}
+.detail-left{flex:1.2;position:relative;min-height:380px;background:#000;}
+.detail-left img.cover{width:100%;height:100%;object-fit:cover;display:block;}
+.detail-left .sound-btn{position:absolute;bottom:12px;right:12px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+/* 输入图缩略图 — 视频左下角 */
+.input-thumbs{position:absolute;bottom:14px;left:14px;display:flex;align-items:flex-end;z-index:6;}
+.input-thumbs.collapsed-thumbs .input-thumb{margin-right:-20px;transition:margin .25s,transform .15s;}
+.input-thumbs.collapsed-thumbs:hover .input-thumb{margin-right:4px;}
+.input-thumb{width:48px;height:48px;border-radius:8px;overflow:visible;border:2px solid rgba(255,255,255,.5);box-shadow:0 2px 10px rgba(0,0,0,.6);cursor:pointer;transition:transform .15s;position:relative;flex-shrink:0;background:#111;}
+.input-thumb:hover{transform:scale(1.25);z-index:5;}
+.input-thumb img{width:100%;height:100%;object-fit:cover;display:block;border-radius:6px;}
+.input-thumb .count-badge{position:absolute;top:-5px;right:-5px;min-width:16px;height:16px;border-radius:8px;background:var(--ac);color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;border:1.5px solid var(--bg);}
+
+.detail-right{flex:1;padding:24px 20px;display:flex;flex-direction:column;background:var(--sf);border-left:1px solid var(--bd);position:relative;overflow-y:auto;}
+.close-btn{position:absolute;top:12px;right:12px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--t3);}
+.d-title{font-size:16px;font-weight:700;margin-bottom:2px;}
+.d-author{font-size:10px;color:var(--t3);margin-bottom:14px;}
+
+/* 上传入口卡片 */
+.upload-entry{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:all .15s;margin-bottom:10px;}
+.upload-entry:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18);}
+.upload-entry .upload-icon{width:40px;height:40px;border-radius:8px;background:rgba(139,92,246,.15);border:1.5px dashed rgba(139,92,246,.4);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.upload-entry .upload-text{flex:1;}
+.upload-entry .upload-text .ut-title{font-size:12px;font-weight:600;color:#fff;}
+.upload-entry .upload-text .ut-hint{font-size:10px;color:rgba(255,255,255,.5);margin-top:1px;}
+
+/* 比例选择器 — 下拉选择样式 */
+.ratio-section{margin-bottom:16px;}
+.ratio-section .ratio-label{font-size:11px;color:var(--t3);margin-bottom:8px;font-weight:500;}
+.ratio-select{position:relative;display:inline-flex;}
+.ratio-select-btn{padding:8px 14px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s;min-width:100px;}
+.ratio-select-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);}
+.ratio-select-btn .ratio-icon{width:18px;height:11px;border:1.5px solid rgba(255,255,255,.4);border-radius:2px;flex-shrink:0;}
+.ratio-select-btn .ratio-text{font-size:12px;color:#fff;font-weight:500;}
+.ratio-select-btn .ratio-arrow{font-size:10px;color:var(--t3);margin-left:4px;}
+.ratio-dropdown{position:absolute;top:calc(100% + 4px);left:0;min-width:140px;background:#1A1A1E;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:20;display:none;}
+.ratio-dropdown.show{display:block;}
+.ratio-dropdown-item{padding:8px 12px;border-radius:6px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:background .15s;}
+.ratio-dropdown-item:hover{background:rgba(255,255,255,.08);}
+.ratio-dropdown-item.active{background:rgba(139,92,246,.15);}
+.ratio-dropdown-item .ratio-icon{width:18px;height:11px;border:1.5px solid rgba(255,255,255,.3);border-radius:2px;flex-shrink:0;}
+.ratio-dropdown-item.active .ratio-icon{border-color:var(--ac);}
+.ratio-dropdown-item .ratio-text{font-size:11px;color:rgba(255,255,255,.6);font-weight:500;}
+.ratio-dropdown-item.active .ratio-text{color:#fff;}
+
+/* 创作按钮 — 带算力预估 */
+.btn-generate{width:100%;height:44px;border-radius:12px;border:none;background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 20px rgba(236,72,153,.3);margin-top:auto;flex-shrink:0;}
+
+/* 流程 */
+.flow-row{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap;}
+.flow-step{padding:7px 12px;border-radius:8px;background:var(--inp);border:1px solid var(--bd);font-size:12px;color:var(--t2);white-space:nowrap;}
+.flow-step.hl{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.3);color:#c4b5fd;}
+.flow-arrow{color:var(--t3);font-size:13px;}
+
+.demo-row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin:16px 0;}
+
+/* ===== H5 详情页 ===== */
+.h5-frame{width:340px;height:680px;border-radius:24px;background:var(--bg);border:2px solid rgba(255,255,255,.08);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.6);flex-shrink:0;}
+.h5-header{padding:12px 16px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bd);}
+.h5-content{flex:1;overflow-y:auto;position:relative;}
+.h5-video-full{width:100%;aspect-ratio:9/16;max-height:420px;background:#000;position:relative;overflow:hidden;}
+.h5-video-full img{width:100%;height:100%;object-fit:cover;}
+
+/* H5 底部操作栏 */
+.h5-bottom-bar{position:sticky;bottom:0;padding:12px 14px;background:rgba(13,13,13,.95);backdrop-filter:blur(12px);border-top:1px solid var(--bd);display:flex;flex-direction:column;gap:10px;z-index:5;}
+.h5-upload-row{display:flex;align-items:center;gap:8px;}
+.h5-upload-entry{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);cursor:pointer;flex:1;}
+.h5-upload-entry .h5-upload-icon{width:32px;height:32px;border-radius:6px;background:rgba(139,92,246,.12);border:1.5px dashed rgba(139,92,246,.35);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.h5-upload-entry .h5-ut-title{font-size:11px;font-weight:600;color:#fff;}
+.h5-upload-entry .h5-ut-hint{font-size:9px;color:rgba(255,255,255,.4);}
+.h5-action-row{display:flex;align-items:center;gap:8px;}
+.h5-ratio-group{display:flex;gap:3px;flex:1;}
+.h5-ratio-btn{padding:5px 10px;border-radius:5px;font-size:10px;color:rgba(255,255,255,.5);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);cursor:pointer;flex:1;text-align:center;}
+.h5-ratio-btn.active{color:#fff;background:rgba(139,92,246,.2);border-color:rgba(139,92,246,.4);}
+.h5-btn-gen{padding:10px 20px;border-radius:10px;border:none;background:var(--acg);color:#fff;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:4px;box-shadow:0 4px 16px rgba(139,92,246,.4);flex-shrink:0;}
+
+/* 对比标签 */
+.cmp-label{font-size:11px;letter-spacing:.04em;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.lb-a{color:#22c55e;}
+.lb-b{color:var(--t3);}
+</style>
+
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    <style data-prd-reviewer="style">
+      mark[data-prd-thread-id] {
+        background: rgba(110, 63, 243, 0.14);
+        border-bottom: 2px solid #6E3FF3;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+      h1 mark[data-prd-thread-id],
+      h2 mark[data-prd-thread-id],
+      h3 mark[data-prd-thread-id],
+      h4 mark[data-prd-thread-id] {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        border-radius: 0;
+      }
+      .prd-reviewer-selection-pop {
+        position: fixed;
+        display: none;
+        z-index: 2147483647;
+        transform: translate(-50%, calc(-100% - 10px));
+        background: #15151A;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.36);
+        padding: 6px;
+        font: 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      .prd-reviewer-selection-pop button {
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #6E3FF3 0%, #E948C5 100%);
+        padding: 7px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+<body>
+
+<div class="hd">
+  <span class="hd-title">Seedance 玩法页详情页优化 — 方案 B</span>
+  <span class="tag tag-b">简化版</span>
+  <span class="tag tag-p">产线重点</span>
+  <span class="tag tag-gray">2026-04-21</span>
+</div>
+
+<div class="wrap">
+
+  <!-- ====== 概览 ====== -->
+  <h3>需求概览</h3>
+  <p class="sub">方案 B 核心理念：<strong>详情页即创作页</strong>。保持左右结构，左侧视频（默认有声 + 左下角展示原始输入图），右侧只放上传图片 + 比例选择 + 创作按钮（带算力预估），不显示提示词。点击创作后新开创作流页面。</p>
+
+  <table class="tbl">
+    <thead><tr><th>改动</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>① 左右结构</td><td>左视频右操作面板，与方案 A 保持一致布局</td></tr>
+      <tr><td>② 右侧面板</td><td>只放上传图片区 + 比例选择器（网格样式）+ 创作按钮，不显示提示词</td></tr>
+      <tr><td>③ 比例选择器</td><td>下拉选择：默认展示原视频比例，点击展开其他选项（无 Auto）</td></tr>
+      <tr><td>④ 创作按钮</td><td>带算力预估（如 ⚡ 2800），点击新开创作流页面（默认 Seedance 2.0 模型）</td></tr>
+      <tr><td>⑤ 默认播放有声</td><td>同方案 A，打开详情页自动播放视频，默认有声</td></tr>
+      <tr><td>⑥ 原始输入图</td><td>视频左下角展示原始输入图缩略图，hover 展开</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info">
+    <h4>方案 B vs 方案 A 对比</h4>
+    <ul>
+      <li>方案 A：左右结构，右侧显示提示词+参数+「同款」按钮，点击跳创作区</li>
+      <li>方案 B：左右结构，右侧只放上传+比例+创作，不显示提示词，不跳转</li>
+      <li>方案 B 路径更短（在详情页内闭环完成创作）</li>
+      <li>方案 B 右侧面板更简洁，聚焦操作，降低认知负担</li>
+    </ul>
+  </div>
+
+  <!-- ====== Web AFTER ====== -->
+  <h3>Web 端 — 优化后</h3>
+  <div class="cmp-label lb-a">改动标注</div>
+
+  <div class="detail" style="position:relative;">
+    <!-- 左侧：视频 + 声音按钮 + 原始输入图 -->
+    <div class="detail-left">
+      <img class="cover" src="/api/image-proxy?url=https%3A%2F%2Fpicsum.photos%2F520%2F380%3Frandom%3D901" alt="">
+      <!-- ⑤ 声音按钮 -->
+      <div class="sound-btn" style="position:relative;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19"></polygon><path d="M15.54 8.46a5 5 0 010 7.07"></path><path d="M19.07 4.93a10 10 0 010 14.14"></path></svg>
+        <span class="hl-tag hl-5" style="bottom:-20px;right:0;">⑤ 默认有声</span>
+      </div>
+      <!-- ⑥ 原始输入图缩略图 -->
+      <div class="input-thumbs collapsed-thumbs" style="position:relative;">
+        <span class="hl-tag hl-2" style="top:-20px;left:0;">⑥ 原始输入图</span>
+        <div class="input-thumb">
+          <img src="/api/image-proxy?url=https%3A%2F%2Fpicsum.photos%2F48%2F48%3Frandom%3D951" alt="">
+        </div>
+        <div class="input-thumb">
+          <img src="/api/image-proxy?url=https%3A%2F%2Fpicsum.photos%2F48%2F48%3Frandom%3D952" alt="">
+        </div>
+        <div class="input-thumb">
+          <img src="/api/image-proxy?url=https%3A%2F%2Fpicsum.photos%2F48%2F48%3Frandom%3D953" alt="">
+          <div class="count-badge">3</div>
+        </div>
+      </div>
+    </div>
+    <!-- 右侧：上传 + 比例选择 + 创作按钮（无提示词） -->
+    <div class="detail-right">
+      <div class="close-btn">✕</div>
+      <div class="d-title">Wrestle 搏斗</div>
+      <div class="d-author">by SeaArt Official</div>
+
+      <!-- 上传入口 -->
+      <div style="position:relative;">
+        <span class="hl-tag hl-1" style="top:-14px;left:0;">② 上传图片</span>
+        <div class="upload-entry">
+          <div class="upload-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          </div>
+          <div class="upload-text">
+            <div class="ut-title">上传图片</div>
+            <div class="ut-hint">Upload your image</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ③ 比例选择器 — 下拉 -->
+      <div class="ratio-section" style="position:relative;">
+        <span class="hl-tag hl-3" style="top:-14px;left:0;">③ 比例选择（下拉切换）</span>
+        <div class="ratio-label">比例</div>
+        <div class="ratio-select">
+          <div class="ratio-select-btn" onclick="this.nextElementSibling.classList.toggle('show')">
+            <div class="ratio-icon" style="width:20px;height:12px;border-color:var(--ac);"></div>
+            <span class="ratio-text">16:9</span>
+            <span class="ratio-arrow">▾</span>
+          </div>
+          <div class="ratio-dropdown">
+            <div class="ratio-dropdown-item active">
+              <div class="ratio-icon" style="width:20px;height:12px;"></div>
+              <span class="ratio-text">16:9</span>
+            </div>
+            <div class="ratio-dropdown-item">
+              <div class="ratio-icon" style="width:12px;height:20px;"></div>
+              <span class="ratio-text">9:16</span>
+            </div>
+            <div class="ratio-dropdown-item">
+              <div class="ratio-icon" style="width:16px;height:12px;"></div>
+              <span class="ratio-text">4:3</span>
+            </div>
+            <div class="ratio-dropdown-item">
+              <div class="ratio-icon" style="width:12px;height:16px;"></div>
+              <span class="ratio-text">3:4</span>
+            </div>
+            <div class="ratio-dropdown-item">
+              <div class="ratio-icon" style="width:16px;height:16px;"></div>
+              <span class="ratio-text">1:1</span>
+            </div>
+            <div class="ratio-dropdown-item">
+              <div class="ratio-icon" style="width:21px;height:10px;"></div>
+              <span class="ratio-text">21:9</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ④ 创作按钮 — 带算力预估 -->
+      <div style="position:relative;">
+        <span class="hl-tag hl-4" style="top:-14px;left:0;">④ 创作 + 算力预估</span>
+        <button class="btn-generate">
+          创作
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"></polygon></svg>
+          2800
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== 用户流程 ====== -->
+  <h3>用户流程</h3>
+  <p class="sub">方案 B 在详情页右侧面板完成参数配置，点击创作后新开创作流页面。</p>
+  <div class="flow-row">
+    <div class="flow-step">浏览瀑布流</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">点击卡片</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step hl">详情页（左视频右操作）</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">上传输入图</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">选择比例</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step hl">点击「创作」→ 新开创作流页面</div>
+  </div>
+  <div class="note"><p><strong>对比方案 A 流程：</strong>瀑布流 → 详情页 → 点「同款」→ <del>跳转创作区</del> → 上传 → 生成。方案 B 省去跳转创作区这一步。</p></div>
+
+  <!-- ====== 多图上传场景 ====== -->
+  <h3>多图上传场景</h3>
+  <p class="sub">当模版需要多张输入图时，右侧面板上传区域纵向排列多个上传卡片。</p>
+
+  <div class="detail" style="position:relative;">
+    <div class="detail-left">
+      <img class="cover" src="/api/image-proxy?url=https%3A%2F%2Fpicsum.photos%2F520%2F380%3Frandom%3D905" alt="">
+    </div>
+    <div class="detail-right">
+      <div class="close-btn">✕</div>
+      <div class="d-title">Paws of Thunder</div>
+      <div class="d-author">by SeaArt Official · 需要 3 张图片</div>
+
+      <div class="upload-entry">
+        <div class="upload-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </div>
+        <div class="upload-text">
+          <div class="ut-title">上传图片1</div>
+          <div class="ut-hint">点击上传</div>
+        </div>
+      </div>
+      <div class="upload-entry">
+        <div class="upload-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        </div>
+        <div class="upload-text">
+          <div class="ut-title">上传图片2</div>
+          <div class="ut-hint">点击上传</div>
+        </div>
+      </div>
+      <div class="upload-entry">
+        <div class="upload-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        </div>
+        <div class="upload-text">
+          <div class="ut-title">上传图片3</div>
+          <div class="ut-hint">点击上传</div>
+        </div>
+      </div>
+
+      <div class="ratio-section">
+        <div class="ratio-label">比例</div>
+        <div class="ratio-select">
+          <div class="ratio-select-btn" onclick="this.nextElementSibling.classList.toggle('show')">
+            <div class="ratio-icon" style="width:20px;height:12px;border-color:var(--ac);"></div>
+            <span class="ratio-text">16:9</span>
+            <span class="ratio-arrow">▾</span>
+          </div>
+          <div class="ratio-dropdown">
+            <div class="ratio-dropdown-item active">
+              <div class="ratio-icon" style="width:20px;height:12px;"></div>
+              <span class="ratio-text">16:9</span>
+            </div>
+            <div class="ratio-dropdown-item">
+              <div class="ratio-icon" style="width:12px;height:20px;"></div>
+              <span class="ratio-text">9:16</span>
+            </div>
+            <div class="ratio-dropdown-item">
+              <div class="ratio-icon" style="width:16px;height:16px;"></div>
+              <span class="ratio-text">1:1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-generate">
+        创作
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"></polygon></svg>
+        2800
+      </button>
+    </div>
+  </div>
+
+  <!-- ====== H5 端 ====== -->
+  <h3>H5 端 — 优化后</h3>
+  <div class="demo-row">
+    <div class="h5-frame" style="position:relative;">
+      <div class="h5-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--t2)" stroke-width="1.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </div>
+      <div class="h5-content">
+        <!-- 视频区 -->
+        <div class="h5-video-full">
+          <img src="/api/image-proxy?url=https%3A%2F%2Fpicsum.photos%2F340%2F500%3Frandom%3D910" alt="">
+          <!-- 标题浮层 -->
+          <div style="position:absolute;bottom:20px;left:14px;z-index:3;">
+            <div style="font-size:16px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);">Wrestle 搏斗</div>
+            <div style="font-size:10px;color:rgba(255,255,255,.5);">by SeaArt Official</div>
+          </div>
+          <!-- 声音按钮 -->
+          <div style="position:absolute;bottom:20px;right:14px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19"></polygon><path d="M15.54 8.46a5 5 0 010 7.07"></path></svg>
+          </div>
+        </div>
+      </div>
+      <!-- H5 底部操作栏：上传 + 比例 + 创作 -->
+      <div class="h5-bottom-bar">
+        <div class="h5-upload-row">
+          <div class="h5-upload-entry">
+            <div class="h5-upload-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--ac)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+            </div>
+            <div>
+              <div class="h5-ut-title">上传图片</div>
+              <div class="h5-ut-hint">Upload your image</div>
+            </div>
+          </div>
+        </div>
+        <!-- 比例 + 创作 -->
+        <div class="h5-action-row">
+          <div style="display:flex;align-items:center;gap:6px;flex:1;">
+            <span style="font-size:10px;color:var(--t3);">比例</span>
+            <div style="padding:5px 10px;border-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font-size:10px;color:#fff;display:flex;align-items:center;gap:4px;cursor:pointer;">
+              <span style="display:inline-block;width:14px;height:8px;border:1px solid rgba(255,255,255,.4);border-radius:1px;"></span>
+              16:9 <span style="font-size:8px;color:var(--t3);">▾</span>
+            </div>
+          </div>
+          <button class="h5-btn-gen" style="flex-shrink:0;background:linear-gradient(135deg,#f59e0b,#ec4899);box-shadow:0 4px 16px rgba(236,72,153,.3);">
+            创作
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10"></polygon></svg>
+            2800
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- H5 说明 -->
+    <div style="flex:1;min-width:280px;">
+      <table class="tbl">
+        <thead><tr><th>H5 端差异</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>布局</td><td>上下结构：上视频，下操作栏（上传+比例+创作）</td></tr>
+          <tr><td>上传入口</td><td>底栏第一行，全宽卡片</td></tr>
+          <tr><td>比例选择</td><td>下拉选择，默认原视频比例，点击展开其他选项</td></tr>
+          <tr><td>创作按钮</td><td>全宽渐变色按钮，带算力预估</td></tr>
+          <tr><td>提示词</td><td>不显示</td></tr>
+          <tr><td>视频交互</td><td>默认自动播放有声</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ====== 底部操作栏交互规则 ====== -->
+  <h3>② 右侧面板 — 交互规则</h3>
+  <table class="tbl">
+    <thead><tr><th>元素</th><th>规则</th></tr></thead>
+    <tbody>
+      <tr><td>上传入口</td><td>运营配置：几张图、每张图的用途文案。单图=一个卡片，多图=纵向排列</td></tr>
+      <tr><td>比例选择器</td><td>网格布局，默认选中模版配置的比例。用户可切换</td></tr>
+      <tr><td>创作按钮</td><td>上传完所有必需图片后激活，否则灰态不可点。显示算力预估</td></tr>
+      <tr><td>上传后状态</td><td>上传完的卡片显示缩略图预览，点击可替换</td></tr>
+      <tr><td>生成触发</td><td>点击「创作」→ 新开页面进入视频创作流（默认 Seedance 2.0 模型），在创作流查看进度和结果</td></tr>
+      <tr><td>提示词</td><td>右侧面板不展示提示词，保持简洁聚焦操作</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ====== 全部规则汇总 ====== -->
+  <h3>改动规则汇总</h3>
+  <table class="tbl">
+    <thead><tr><th>改动</th><th>规则</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>① 左右结构</td><td>布局</td><td>左视频右操作面板，与方案 A 保持一致布局框架</td></tr>
+      <tr><td rowspan="2">② 右侧面板</td><td>上传</td><td>运营配置张数和用途，纵向排列</td></tr>
+      <tr><td>提示词</td><td>不展示，保持面板简洁</td></tr>
+      <tr><td>③ 比例选择器</td><td>行为</td><td>下拉选择，默认展示原视频比例，点击展开其他选项（16:9/9:16/4:3/3:4/1:1/21:9），无 Auto</td></tr>
+      <tr><td>④ 创作按钮</td><td>行为</td><td>渐变色按钮，显示算力预估（⚡2800），点击新开创作流页面（默认 Seedance 2.0），在创作流查看进度和结果</td></tr>
+      <tr><td>⑤ 默认播放有声</td><td>行为</td><td>自动播放视频，默认有声，声音开关</td></tr>
+      <tr><td>⑥ 原始输入图</td><td>展示</td><td>视频左下角缩略图，折叠堆叠 hover 展开</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- ====== 评论侧边栏系统 ====== -->
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    <script data-prd-reviewer="config">
+      window.__PRD_REVIEWER_CONFIG__ = { prdId: 3 };
+    </script>
+    <script data-prd-reviewer="script" src="/js/prd-reviewer.js"></script>
+  </body></html>

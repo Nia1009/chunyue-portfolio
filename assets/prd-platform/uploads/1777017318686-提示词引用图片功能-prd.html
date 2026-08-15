@@ -1,0 +1,588 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD - 提示词 @引用图片 功能</title>
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #18181b;
+    --surface2: #232328;
+    --border: #2e2e35;
+    --text: #e4e4e7;
+    --text2: #a1a1aa;
+    --accent: #8b5cf6;
+    --accent2: #6d28d9;
+    --tag-bg: #3b1f7a;
+    --tag-text: #c4b5fd;
+    --green: #22c55e;
+    --orange: #f59e0b;
+    --red: #ef4444;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    line-height: 1.7;
+    padding: 40px 60px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 28px; margin-bottom: 8px; }
+  .meta { color: var(--text2); font-size: 13px; margin-bottom: 40px; }
+  h2 {
+    font-size: 20px;
+    margin: 40px 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  h3 { font-size: 16px; margin: 24px 0 10px; color: var(--accent); }
+  p, li { font-size: 14px; color: var(--text); }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+  }
+  .tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 12px;
+    padding: 2px 10px;
+    border-radius: 12px;
+    margin-right: 6px;
+  }
+  .toggle-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .toggle-track {
+    width: 36px; height: 20px;
+    background: var(--accent);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+  }
+  .toggle-track.off { background: #52525b; }
+  .toggle-thumb {
+    width: 16px; height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    transition: .2s;
+  }
+  .toggle-track.off .toggle-thumb { right: auto; left: 2px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    text-align: left;
+  }
+  th { background: var(--surface2); color: var(--text2); font-weight: 500; }
+  td { background: var(--surface); }
+  .state-flow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .state-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    text-align: center;
+    min-width: 140px;
+  }
+  .state-box.active { border-color: var(--accent); }
+  .arrow { color: var(--text2); font-size: 18px; }
+
+  /* Interactive tabs */
+  .tabs { display: flex; gap: 0; margin-top: 20px; }
+  .tab {
+    padding: 8px 20px;
+    font-size: 13px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    cursor: pointer;
+    border-bottom: none;
+  }
+  .tab:first-child { border-radius: 8px 0 0 0; }
+  .tab:last-child { border-radius: 0 8px 0 0; }
+  .tab.active { background: var(--surface2); color: var(--accent); border-color: var(--accent); }
+  .tab-content {
+    display: none;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 0 8px 8px 8px;
+    padding: 20px;
+  }
+  .tab-content.active { display: block; }
+
+  /* Prompt demo */
+  .prompt-demo {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 14px;
+    margin: 10px 0;
+    line-height: 2;
+  }
+  .at-tag {
+    display: inline-block;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    padding: 2px 10px;
+    border-radius: 14px;
+    font-size: 13px;
+    margin: 0 2px;
+  }
+  .at-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    background: transparent;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 12px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .preview-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    max-width: 300px;
+  }
+  .preview-box .label { color: var(--text2); font-size: 12px; margin-bottom: 6px; }
+  .img-placeholder {
+    width: 60px; height: 60px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--text2);
+  }
+  details {
+    margin: 10px 0;
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 13px;
+  }
+  .priority-high { color: var(--red); font-weight: 600; }
+  .priority-mid { color: var(--orange); font-weight: 600; }
+  .priority-low { color: var(--green); font-weight: 600; }
+</style>
+
+    <style data-prd-reviewer="style">
+      mark[data-prd-thread-id] {
+        background: rgba(110, 63, 243, 0.22);
+        border-bottom: 2px solid #6E3FF3;
+        color: inherit;
+        cursor: pointer;
+        padding: 1px 2px;
+        border-radius: 3px;
+      }
+      .prd-reviewer-selection-pop {
+        position: fixed;
+        display: none;
+        z-index: 2147483647;
+        transform: translate(-50%, calc(-100% - 10px));
+        background: #15151A;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.36);
+        padding: 6px;
+        font: 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      .prd-reviewer-selection-pop button {
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #6E3FF3 0%, #E948C5 100%);
+        padding: 7px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+<body>
+
+<h1>提示词 @引用图片 功能</h1>
+<p class="meta">
+  产品：快捷 AI 发布流程 · 作者：淳月 · 日期：2026-04-21 · 版本：v1.0
+</p>
+
+<!-- ===== 1. 背景 ===== -->
+<h2>1. 背景与目标</h2>
+<div class="card">
+  <p><strong>场景：</strong>创作者在「发布为 AI 应用」流程第 2 步选择输入/输出参数时，可能同时选择<strong>图片上传组件</strong>和<strong>提示词框</strong>作为用户输入。</p>
+  <p style="margin-top:10px"><strong>需求：</strong>当两者同时存在时，允许用户在提示词中通过 <span class="at-tag">@图片1</span> 引用已上传的图片，使模型能将提示词与图片绑定处理（类似 ComfyUI 中 image prompt 的概念）。</p>
+  <p style="margin-top:10px"><strong>目标：</strong></p>
+  <ul>
+    <li>降低「图文联合提示」的配置门槛</li>
+    <li>提升应用最终用户的使用体验——提示词中可直接引用图片，语义更清晰</li>
+    <li>与现有「主体库」开关的设计语言保持一致</li>
+  </ul>
+</div>
+
+<!-- ===== 2. 触发条件 ===== -->
+<h2>2. 功能触发条件</h2>
+<table>
+  <tbody><tr>
+    <th>条件</th>
+    <th>是否满足</th>
+    <th>结果</th>
+  </tr>
+  <tr>
+    <td>仅选择「图片上传」参数</td>
+    <td style="color:var(--red)">否</td>
+    <td>不显示 @引用 开关</td>
+  </tr>
+  <tr>
+    <td>仅选择「提示词」参数</td>
+    <td style="color:var(--red)">否</td>
+    <td>不显示 @引用 开关</td>
+  </tr>
+  <tr>
+    <td><strong>同时选择「图片上传」+「提示词」</strong></td>
+    <td style="color:var(--green)">是</td>
+    <td><strong>在提示词组件上方显示 @引用 开关</strong></td>
+  </tr>
+</tbody></table>
+<p style="font-size:13px;color:var(--text2);margin-top:8px">* 若之后取消任一组件，@引用 开关自动隐藏并重置为关闭状态，已插入的 @标签变为纯文本。</p>
+
+<!-- ===== 3. 交互设计 ===== -->
+<h2>3. 交互设计</h2>
+
+<div class="tabs" id="interactionTabs">
+  <div class="tab active" onclick="switchTab(0)">创作者侧（发布配置）</div>
+  <div class="tab" onclick="switchTab(1)">用户侧（使用应用）</div>
+  <div class="tab" onclick="switchTab(2)">用户预览</div>
+</div>
+
+<!-- Tab 0: 创作者侧 -->
+<div class="tab-content active" id="tabContent0">
+  <h3>3.1 @引用 开关</h3>
+  <div class="card">
+    <p><strong>位置：</strong>提示词组件卡片内部，标题行右侧（与「主体库」开关布局一致）</p>
+    <div style="margin:14px 0">
+      <div class="toggle-demo">
+        <span>@引用图片</span>
+        <div class="toggle-track" onclick="this.classList.toggle('off')">
+          <div class="toggle-thumb"></div>
+        </div>
+        <span style="font-size:12px;color:var(--text2)">开启后，用户可在提示词中 @引用图片</span>
+      </div>
+    </div>
+    <p><strong>交互说明：</strong></p>
+    <ul>
+      <li>开关 <strong>默认关闭</strong></li>
+      <li>开启时，提示词组件下方出现提示文案：<code style="color:var(--text2)">已开启 @引用，用户可在提示词中通过 @ 引用上传的图片</code></li>
+      <li>关闭时，提示文案消失</li>
+    </ul>
+  </div>
+
+  <h3>3.2 创作者侧状态流</h3>
+  <div class="state-flow">
+    <div class="state-box">选择输入参数</div>
+    <div class="arrow">→</div>
+    <div class="state-box active">同时存在图片+提示词</div>
+    <div class="arrow">→</div>
+    <div class="state-box">显示 @引用 开关</div>
+    <div class="arrow">→</div>
+    <div class="state-box active">创作者开启开关</div>
+    <div class="arrow">→</div>
+    <div class="state-box">保存至应用配置</div>
+  </div>
+</div>
+
+<!-- Tab 1: 用户侧 -->
+<div class="tab-content" id="tabContent1">
+  <h3>3.3 用户侧提示词框（应用使用时）</h3>
+  <div class="card">
+    <p><strong>前提：</strong>创作者已开启 @引用 开关</p>
+
+    <p style="margin-top:12px"><strong>A. 图片上传区</strong></p>
+    <ul>
+      <li>用户上传图片后，每张图片自动获得标签名：<span class="at-tag">图片1</span> <span class="at-tag">图片2</span> ...</li>
+      <li>标签名随图片顺序自动编号，删除后重新编号</li>
+    </ul>
+
+    <p style="margin-top:12px"><strong>B. 提示词输入框</strong></p>
+    <ul>
+      <li>底部显示 <span class="at-btn">@ 引用</span> 按钮</li>
+      <li>点击 <span class="at-btn">@ 引用</span> 或在输入框中输入 <code>@</code> 时，弹出引用选择浮层</li>
+    </ul>
+
+    <p style="margin-top:12px"><strong>C. 引用选择浮层</strong></p>
+    <table>
+      <tbody><tr><th>项目</th><th>说明</th></tr>
+      <tr><td>触发方式</td><td>点击 @ 引用按钮 / 输入框内键入 <code>@</code></td></tr>
+      <tr><td>浮层内容</td><td>列出所有已上传图片的缩略图 + 标签名（图片1、图片2...）</td></tr>
+      <tr><td>选中行为</td><td>在光标位置插入 <span class="at-tag">@图片N</span> 标签（富文本 tag，不可部分编辑）</td></tr>
+      <tr><td>空状态</td><td>「请先上传图片」提示文案</td></tr>
+      <tr><td>搜索</td><td>v1 不需要（图片数量有限）</td></tr>
+    </tbody></table>
+
+    <p style="margin-top:12px"><strong>D. 示例效果</strong></p>
+    <div class="prompt-demo">
+      <span class="at-tag">@红中的猫</span> 和 <span class="at-tag">@图片1</span> 一起去霓虹街道
+    </div>
+    <p style="font-size:12px;color:var(--text2)">* 主体库 @标签 与图片 @标签 可共存，样式一致</p>
+  </div>
+
+  <h3>3.4 用户侧状态流</h3>
+  <div class="state-flow">
+    <div class="state-box">上传图片</div>
+    <div class="arrow">→</div>
+    <div class="state-box">图片获得标签名</div>
+    <div class="arrow">→</div>
+    <div class="state-box active">提示词中 @ 引用</div>
+    <div class="arrow">→</div>
+    <div class="state-box">插入 @tag</div>
+    <div class="arrow">→</div>
+    <div class="state-box active">提交生成</div>
+  </div>
+</div>
+
+<!-- Tab 2: 用户预览 -->
+<div class="tab-content" id="tabContent2">
+  <h3>3.5 用户预览区变化</h3>
+  <div class="card">
+    <p><strong>位置：</strong>右侧「用户预览」面板</p>
+    <p style="margin-top:10px"><strong>开启 @引用 前：</strong></p>
+    <ul>
+      <li>图片上传区：常规图片上传卡片</li>
+      <li>提示词框：普通文本输入框</li>
+    </ul>
+
+    <p style="margin-top:14px"><strong>开启 @引用 后，预览区新增/变化：</strong></p>
+    <table>
+      <tbody><tr><th>区域</th><th>变化</th></tr>
+      <tr>
+        <td>图片上传区</td>
+        <td>每张上传的图片下方显示标签名（如「图片1」），提示用户该名称可在提示词中引用</td>
+      </tr>
+      <tr>
+        <td>提示词输入框</td>
+        <td>
+          底部出现 <span class="at-btn">@ 引用</span> 按钮<br>
+          输入框内可展示 <span class="at-tag">@图片N</span> 富文本标签
+        </td>
+      </tr>
+      <tr>
+        <td>预览提示文案</td>
+        <td>图片区上方出现小字提示：「提示词中可通过 @ 引用下方图片」</td>
+      </tr>
+    </tbody></table>
+
+    <p style="margin-top:14px"><strong>预览区 Mock 示意：</strong></p>
+    <div class="preview-box" style="margin-top:10px">
+      <div class="label">请选择图像</div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <div style="text-align:center">
+          <div class="img-placeholder">图片1</div>
+          <div style="font-size:11px;color:var(--tag-text);margin-top:4px">图片1</div>
+        </div>
+      </div>
+      <div class="label">提示词</div>
+      <div class="prompt-demo" style="font-size:13px;padding:10px 12px;margin-bottom:6px">
+        <span class="at-tag" style="font-size:12px">@红中的猫</span> 和 <span class="at-tag" style="font-size:12px">@图片1</span> 一起去霓虹街道
+      </div>
+      <div class="at-btn" style="font-size:11px">@ 引用</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4. 数据结构 ===== -->
+<h2>4. 数据结构设计</h2>
+<div class="card">
+  <h3>4.1 应用配置（创作者保存）</h3>
+  <pre style="background:var(--bg);padding:14px;border-radius:8px;font-size:13px;overflow-x:auto;margin:10px 0"><code>{
+  "inputs": [
+    {
+      "type": "image_upload",
+      "param_key": "image",
+      "label": "你的舞伴"
+    },
+    {
+      "type": "prompt",
+      "param_key": "prompt",
+      "label": "跳多久呢?",
+      <span style="color:var(--accent)">"enable_image_ref": true</span>  // 新增字段
+    }
+  ]
+}</code></pre>
+
+  <h3>4.2 用户提交数据</h3>
+  <pre style="background:var(--bg);padding:14px;border-radius:8px;font-size:13px;overflow-x:auto;margin:10px 0"><code>{
+  "image": ["https://cdn.seaart.ai/xxx/img1.jpg"],
+  "prompt": {
+    "text": "@img_1 和 @subject_红中的猫 一起去霓虹街道",
+    "refs": {
+      <span style="color:var(--accent)">"img_1": { "type": "uploaded_image", "index": 0 }</span>,
+      "subject_红中的猫": { "type": "subject", "id": "subj_abc123" }
+    }
+  }
+}</code></pre>
+  <p style="font-size:12px;color:var(--text2);margin-top:6px">后端根据 refs 映射将 @标记替换为实际资源 URL/ID 再拼装 ComfyUI prompt</p>
+</div>
+
+<!-- ===== 5. 边界与异常 ===== -->
+<h2>5. 边界情况与异常处理</h2>
+<table>
+  <tbody><tr>
+    <th>场景</th>
+    <th>处理方式</th>
+    <th>优先级</th>
+  </tr>
+  <tr>
+    <td>用户 @引用了图片后又删除该图片</td>
+    <td>提示词中对应 @tag 变为<span style="color:var(--red)">红色警告态</span>，hover 提示「引用的图片已删除」；提交时校验拦截</td>
+    <td class="priority-high">P0</td>
+  </tr>
+  <tr>
+    <td>用户未上传任何图片就点击 @ 引用</td>
+    <td>浮层显示空状态：「请先上传图片」</td>
+    <td class="priority-high">P0</td>
+  </tr>
+  <tr>
+    <td>创作者开启 @引用 后又移除图片上传组件</td>
+    <td>@引用 开关自动关闭并隐藏，enable_image_ref 重置为 false</td>
+    <td class="priority-high">P0</td>
+  </tr>
+  <tr>
+    <td>图片数量达到上限（如 5 张）</td>
+    <td>@引用浮层仍展示所有已上传图片，不额外限制引用次数</td>
+    <td class="priority-mid">P1</td>
+  </tr>
+  <tr>
+    <td>同一张图片被 @引用多次</td>
+    <td>允许，每个 @tag 独立存在</td>
+    <td class="priority-mid">P1</td>
+  </tr>
+  <tr>
+    <td>提示词过长（含多个 @tag）</td>
+    <td>遵循原有字数限制（5000 字），@tag 按显示文本计算长度</td>
+    <td class="priority-low">P2</td>
+  </tr>
+  <tr>
+    <td>主体库 @标签 与 图片 @标签 重名</td>
+    <td>通过 ref type 区分（subject vs uploaded_image），UI 上图片标签带图片缩略图图标以区分</td>
+    <td class="priority-mid">P1</td>
+  </tr>
+</tbody></table>
+
+<!-- ===== 6. 与主体库对比 ===== -->
+<h2>6. 与主体库功能的设计一致性</h2>
+<table>
+  <tbody><tr>
+    <th>维度</th>
+    <th>主体库</th>
+    <th>@引用图片（本需求）</th>
+  </tr>
+  <tr>
+    <td>开关位置</td>
+    <td>组件卡片标题行右侧</td>
+    <td>提示词卡片标题行右侧 <span class="tag">一致</span></td>
+  </tr>
+  <tr>
+    <td>开关样式</td>
+    <td>紫色 Toggle</td>
+    <td>同款 Toggle <span class="tag">一致</span></td>
+  </tr>
+  <tr>
+    <td>开关文案</td>
+    <td>「主体库 — 开启后，用户可选择主体库上传图片」</td>
+    <td>「@引用图片 — 开启后，用户可在提示词中 @引用图片」</td>
+  </tr>
+  <tr>
+    <td>提示词内 @标签</td>
+    <td><span class="at-tag">@主体名</span></td>
+    <td><span class="at-tag">@图片N</span> <span class="tag">样式一致</span></td>
+  </tr>
+  <tr>
+    <td>@ 引用按钮</td>
+    <td>有</td>
+    <td>共用同一个 <span class="at-btn">@ 引用</span> 按钮，浮层中分组展示</td>
+  </tr>
+</tbody></table>
+
+<!-- ===== 7. 技术要点 ===== -->
+<h2>7. 技术要点</h2>
+<div class="card">
+  <ul>
+    <li><strong>富文本编辑器：</strong>提示词输入框需支持富文本 tag 插入（与主体库复用同一套 @mention 组件）</li>
+    <li><strong>@浮层合并：</strong>若同时开启主体库 + @引用图片，@浮层中分两组显示（「主体」「图片」），用 tab 或分组标题区分</li>
+    <li><strong>图片编号逻辑：</strong>按上传顺序从 1 开始编号；删除中间图片后，后续图片<strong>不重新编号</strong>（避免引用失效）</li>
+    <li><strong>数据序列化：</strong>提交时将富文本 @tag 转为 <code>@img_N</code> 标记 + refs 映射表</li>
+    <li><strong>后端兼容：</strong>新增 <code>enable_image_ref</code> 字段，旧应用该字段缺失时视为 false，无 breaking change</li>
+  </ul>
+</div>
+
+<!-- ===== 8. 验收标准 ===== -->
+<h2>8. 验收标准</h2>
+<div class="card">
+  <table>
+    <tbody><tr><th>#</th><th>验收项</th><th>通过条件</th></tr>
+    <tr><td>1</td><td>开关显示条件</td><td>仅当图片上传 + 提示词同时存在时，@引用开关才显示</td></tr>
+    <tr><td>2</td><td>开关默认状态</td><td>默认关闭</td></tr>
+    <tr><td>3</td><td>用户侧 @引用按钮</td><td>创作者开启后，用户使用应用时提示词底部出现 @ 引用按钮</td></tr>
+    <tr><td>4</td><td>@浮层展示</td><td>列出所有已上传图片缩略图 + 标签名</td></tr>
+    <tr><td>5</td><td>@tag 插入</td><td>选中后在光标处插入不可部分编辑的 @tag</td></tr>
+    <tr><td>6</td><td>删除图片后引用失效</td><td>对应 @tag 变红色警告，提交时拦截</td></tr>
+    <tr><td>7</td><td>预览区同步</td><td>右侧预览实时反映 @引用 开关状态和 @tag 效果</td></tr>
+    <tr><td>8</td><td>与主体库共存</td><td>两种 @标签可共存于同一提示词，浮层分组展示</td></tr>
+    <tr><td>9</td><td>移除组件后重置</td><td>取消图片上传或提示词组件后，开关隐藏，配置重置</td></tr>
+  </tbody></table>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('#interactionTabs .tab').forEach((t, i) => {
+    t.classList.toggle('active', i === idx);
+  });
+  for (let i = 0; i < 3; i++) {
+    document.getElementById('tabContent' + i).classList.toggle('active', i === idx);
+  }
+}
+</script>
+
+
+
+
+    <script data-prd-reviewer="config">
+      window.__PRD_REVIEWER_CONFIG__ = { prdId: 6 };
+    </script>
+    <script data-prd-reviewer="script" src="/js/prd-reviewer.js"></script>
+  </body></html>

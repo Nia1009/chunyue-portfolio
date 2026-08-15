@@ -1,0 +1,184 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视频输入框 Demo - 视频生成 / 参考生视频</title>
+<style>
+:root{--page:#0b0c10;--panel:#1d1f25;--chip:#171a20;--chip-hover:#252934;--line:rgba(255,255,255,.075);--line-strong:rgba(255,255,255,.13);--text:#f5f7fb;--sub:#a5adba;--muted:#69717d;--blue:#00d5ff;--purple:#8b5cf6;--yellow:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}body{min-height:100vh;background:var(--page);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}.canvas{min-height:100vh;padding:32px 32px 260px;background:radial-gradient(circle at 50% 120%,rgba(139,92,246,.14),transparent 38%)}
+.mock-feed{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;opacity:.16;filter:saturate(.7)}.feed-card{height:180px;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--b));border:1px solid var(--line)}.feed-card:nth-child(3n){height:238px}.feed-card:nth-child(4n){height:146px}
+.state-bar{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:40;display:flex;gap:6px;padding:6px;background:rgba(22,24,30,.84);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(18px);box-shadow:0 16px 48px rgba(0,0,0,.34)}.state-bar button{height:30px;border:0;border-radius:9px;padding:0 11px;background:transparent;color:var(--muted);font-size:12px;cursor:pointer}.state-bar button:hover{background:rgba(255,255,255,.055);color:var(--sub)}.state-bar button.on{background:rgba(0,213,255,.12);color:var(--blue)}
+.composer-wrap{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:20;width:min(1204px,calc(100vw - 64px))}.composer{position:relative;width:100%;min-height:177px;background:var(--panel);border:1px solid var(--line);border-radius:23px;padding:18px 14px 18px 18px;box-shadow:0 24px 84px rgba(0,0,0,.48);overflow:visible}.composer.focus{border-color:rgba(255,255,255,.12);box-shadow:0 24px 84px rgba(0,0,0,.52),0 0 0 1px rgba(139,92,246,.08) inset}.subject-dock{display:none;align-items:center;gap:8px;padding:0 36px 10px}.subject-dock.show{display:flex}
+.top{display:block;min-height:104px}.media-line{display:block;min-height:104px}.upload-row{display:flex;align-items:center;gap:8px;min-height:54px;margin-bottom:12px}.media-card{position:relative;width:54px;height:54px;border-radius:7px;background:rgba(255,255,255,.045);border:1px dashed rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#8b95a4;cursor:pointer;transition:.16s ease}.media-card:hover{border-color:rgba(0,213,255,.45);background:rgba(255,255,255,.075)}.media-card.filled{border-style:solid;background:linear-gradient(135deg,#394150,#111827);color:white}.media-card.loading{border-style:solid;color:var(--blue)}.media-card.subject{border-style:solid;border-color:rgba(139,92,246,.28);background:rgba(139,92,246,.08)}.media-card .plus{font-size:21px;line-height:1}.media-card .label{font-size:10px;letter-spacing:.2px}.media-card .emoji{font-size:24px}.media-card .tag{position:absolute;left:4px;bottom:4px;right:4px;height:16px;border-radius:4px;background:rgba(0,0,0,.5);font-size:10px;color:#e5e7eb;display:flex;align-items:center;justify-content:center}.media-card .remove{position:absolute;right:-7px;top:-7px;width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:#343945;color:#d8dee9;font-size:12px;display:none;align-items:center;justify-content:center}.media-card.filled:hover .remove,.media-card.subject:hover .remove{display:flex}.arrow{color:#7b8492;font-weight:700;font-size:14px;margin:0 -2px}.spin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(0,213,255,.2);border-top-color:var(--blue);animation:spin .75s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.subject-strip{display:flex;align-items:center;gap:8px;min-width:0}.subject-pill{height:34px;display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.045);color:#cfd6e2;font-size:11px;cursor:pointer;white-space:nowrap}.subject-pill:hover{background:rgba(255,255,255,.075)}.subject-pill.add{border-style:dashed;color:#c4b5fd}.subject-pill.selected{background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.34);color:#ddd6fe}.avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4c1d95,#a78bfa);font-size:13px}.ref-divider{width:1px;height:32px;background:rgba(255,255,255,.08);margin:0 2px}
+.text-area{width:100%;min-width:0;padding:0 2px}.prompt{width:100%;height:50px;border:0;outline:0;background:transparent;resize:none;color:#e9edf5;font-size:14px;line-height:1.7;padding:0}.prompt::placeholder{color:#9aa2b5}.hint{height:18px;font-size:11px;color:var(--muted);margin-top:2px}.hint b{font-weight:600;color:var(--blue)}.hint.warn b{color:var(--yellow)}
+.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}.toolbar{display:flex;align-items:center;gap:5px;min-width:0;overflow-x:auto;scrollbar-width:none}.toolbar::-webkit-scrollbar{display:none}.chip{height:34px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-radius:7px;background:var(--chip);border:1px solid var(--line);color:#d9dee8;font-size:12px;white-space:nowrap;cursor:pointer;transition:.14s}.chip:hover{background:var(--chip-hover);border-color:var(--line-strong)}.chip.primary{color:var(--blue);font-weight:600}.chip.warn{color:#f8c471;border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.08)}.chip .vip{padding:1px 5px;border-radius:5px;background:linear-gradient(90deg,#2dd4bf,#60a5fa);color:#041016;font-size:10px;font-weight:700}.right{display:flex;align-items:center;gap:13px;flex:0 0 auto}.points{font-size:12px;color:#b8c0cc;display:flex;align-items:center;gap:5px}.points:before{content:"✦";color:#b8c0cc;font-size:12px}.send{width:38px;height:38px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center;background:#444b58;color:#8d96a5;font-size:20px;cursor:not-allowed;transition:.16s}.send.ready{cursor:pointer;background:#4b5563;color:#cfd6e2}.send.ready:hover{background:#5b6574;transform:translateY(-1px)}.send.submitting{background:#394150;color:var(--blue);cursor:wait}
+.pop{position:absolute;left:18px;bottom:62px;width:360px;padding:13px;background:#171a21;border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 18px 70px rgba(0,0,0,.55);display:none}.pop.show{display:block}.feature-menu{position:absolute;left:18px;bottom:58px;width:220px;padding:6px;background:#171a21;border:1px solid var(--line-strong);border-radius:12px;box-shadow:0 18px 70px rgba(0,0,0,.55);display:none}.feature-menu.show{display:block}.feature-item{height:38px;display:flex;align-items:center;gap:9px;padding:0 10px;border-radius:9px;color:#cfd6e2;font-size:13px;cursor:pointer}.feature-item:hover{background:rgba(255,255,255,.06)}.feature-item.active{color:var(--blue);background:rgba(0,213,255,.1)}.pop h3{font-size:13px;margin-bottom:5px}.pop p{font-size:11px;line-height:1.5;color:var(--muted);margin-bottom:10px}.source-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.source{border:1px solid var(--line);background:rgba(255,255,255,.035);border-radius:11px;padding:11px;cursor:pointer}.source:hover{border-color:rgba(0,213,255,.38);background:rgba(0,213,255,.08)}.source strong{display:block;font-size:12px;margin-bottom:4px}.source span{font-size:11px;color:var(--muted)}
+.drawer{position:fixed;right:28px;bottom:72px;width:340px;z-index:25;background:rgba(23,26,33,.92);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 24px 74px rgba(0,0,0,.45);backdrop-filter:blur(18px)}.drawer h3{font-size:13px;margin-bottom:10px;color:#eef2ff}.status-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.055);font-size:11px;color:var(--muted)}.status-row:last-child{border-bottom:0}.status-row span:last-child{color:#d6dbe6;text-align:right}.payload{margin-top:10px;border-radius:12px;background:#101319;border:1px solid rgba(255,255,255,.055);padding:10px;max-height:138px;overflow:auto;display:none}.payload.show{display:block}.payload pre{font-size:10.5px;line-height:1.45;color:#cbd5e1;white-space:pre-wrap}.toast{position:fixed;left:50%;bottom:270px;transform:translateX(-50%) translateY(14px);z-index:80;opacity:0;pointer-events:none;transition:.18s;background:#171a21;border:1px solid var(--line);border-radius:999px;padding:10px 15px;color:#e5e7eb;font-size:12px;box-shadow:0 14px 50px rgba(0,0,0,.45)}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:980px){.drawer{display:none}.composer-wrap{width:calc(100vw - 24px);bottom:42px}.subject-dock{padding:0 12px 10px;overflow-x:auto}.state-bar{max-width:calc(100vw - 24px);overflow-x:auto}.chip{padding:0 10px}.subject-strip{overflow-x:auto}.pop{width:calc(100vw - 48px)}}
+</style>
+
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    
+  
+    <style data-prd-reviewer="style">
+      mark[data-prd-thread-id] {
+        background: rgba(110, 63, 243, 0.14);
+        border-bottom: 2px solid #6E3FF3;
+        color: inherit;
+        cursor: pointer;
+        padding: 0 2px;
+        border-radius: 3px;
+      }
+      h1 mark[data-prd-thread-id],
+      h2 mark[data-prd-thread-id],
+      h3 mark[data-prd-thread-id],
+      h4 mark[data-prd-thread-id] {
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        border-radius: 0;
+      }
+      .prd-reviewer-selection-pop {
+        position: fixed;
+        display: none;
+        z-index: 2147483647;
+        transform: translate(-50%, calc(-100% - 10px));
+        background: #15151A;
+        color: #fff;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 10px;
+        box-shadow: 0 16px 40px rgba(0,0,0,.36);
+        padding: 6px;
+        font: 13px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      }
+      .prd-reviewer-selection-pop button {
+        border: 0;
+        border-radius: 7px;
+        color: #fff;
+        cursor: pointer;
+        background: linear-gradient(90deg, #6E3FF3 0%, #E948C5 100%);
+        padding: 7px 12px;
+        font: inherit;
+      }
+    </style>
+  </head>
+<body>
+<div class="canvas"><div class="mock-feed" id="feed"></div></div>
+<div class="state-bar" id="stateBar">
+  <button onclick="scenario('videoEmpty')">视频空态</button><button onclick="scenario('videoStart')">首帧</button><button onclick="scenario('videoBoth')">首尾帧</button><button onclick="scenario('refEmpty')">参考空态</button><button onclick="scenario('refSubject')">选主体</button><button onclick="scenario('refMedia')">主体+素材</button><button onclick="scenario('submitting')">提交中</button><button onclick="scenario('success')">提交成功</button>
+</div>
+<div class="composer-wrap" id="composerWrap">
+<div class="subject-dock" id="subjectDock"></div>
+<section class="composer" id="composer">
+  <div class="top"><div class="media-line"><div class="upload-row" id="uploadRow"></div><div class="text-area"><textarea id="prompt" class="prompt" onfocus="focusComposer(true)" onblur="focusComposer(false)" oninput="render()"></textarea><div class="hint" id="hint"></div></div></div></div>
+  <div class="bottom"><div class="toolbar" id="toolbar"></div><div class="right"><div class="points" id="points">55</div><button id="send" class="send" onclick="submitTask()">↑</button></div></div>
+  <div class="pop" id="uploadPop"><h3 id="popTitle">添加素材</h3><p id="popDesc">选择一个素材回填到当前占位。</p><div class="source-grid" id="sourceGrid"></div></div>
+  <div class="feature-menu" id="featureMenu"><div class="feature-item" data-mode="video" onclick="pickMode('video')">◉ 视频生成</div><div class="feature-item" data-mode="ref" onclick="pickMode('ref')">✨ 参考生视频</div></div>
+</section>
+</div>
+<aside class="drawer"><h3>Demo 状态说明</h3><div id="statusRows"></div><div class="payload" id="payload"><pre id="payloadText"></pre></div></aside><div class="toast" id="toast"></div>
+<script>
+const state={mode:'video',prompt:'',start:null,end:null,startStatus:'empty',endStatus:'empty',subject:null,refs:[],model:'Seedance 2.0 Fast',submitting:false,lastPayload:null,uploadTarget:'start'};
+const feed=document.getElementById('feed');const pairs=[['#27143f','#111827'],['#13343b','#111827'],['#3a1829','#111827'],['#1f2937','#09090b'],['#312e81','#111827'],['#3b2716','#111827']];feed.innerHTML=Array.from({length:24},(_,i)=>`<div class="feed-card" style="--a:${pairs[i%6][0]};--b:${pairs[i%6][1]}"></div>`).join('');
+function focusComposer(on){document.getElementById('composer').classList.toggle('focus',on)}
+function esc(s){return String(s).replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]))}
+function calc(){const hasPrompt=state.prompt.trim().length>0;if(state.submitting)return {task:state.mode==='ref'?'reference_video':state.start?'image_to_video':'text_to_video',mode:'submitting',label:'提交中',ready:false,cost:'--',tip:'任务创建中'};if(state.mode==='ref'){const count=(state.subject?1:0)+state.refs.length;return {task:'reference_video',mode:state.subject&&state.refs.length?'subject_refs':state.subject?'subject_only':state.refs.length?'refs_only':'ref_empty',label:'参考生视频',ready:hasPrompt||count>0,cost:count>0?'95':'80',tip:'主体库在输入框外，框内只放参考素材占位'}}const busy=state.startStatus==='loading'||state.endStatus==='loading';if(busy)return {task:'waiting',mode:'uploading',label:'图片上传中',ready:false,cost:'--',tip:'上传完成后自动进入图生视频状态'};if(state.start&&state.end)return {task:'image_to_video',mode:'start_end',label:'图生视频 · 首尾帧',ready:true,cost:'80',tip:'将携带 start_image 和 end_image 投递'};if(state.start)return {task:'image_to_video',mode:'start_only',label:'图生视频 · 首帧',ready:true,cost:'65',tip:hasPrompt?'将按首帧图生视频投递':'无提示词也可投递，建议补充运动描述'};return {task:'text_to_video',mode:'text_only',label:'文生视频',ready:hasPrompt,cost:'55',tip:hasPrompt?'无图片，将按文生视频投递':'输入提示词，或上传首帧自动切到图生'}}
+function mediaCard({key,label,emoji,filled,subject,type}){const cls=`media-card ${filled?'filled':''} ${subject?'subject':''} ${type==='loading'?'loading':''}`;if(type==='loading')return `<div class="${cls}" onclick="openUpload('${key}')"><div class="spin"></div><div class="tag">上传中</div></div>`;return `<div class="${cls}" onclick="openUpload('${key}')">${filled?`<div class="emoji">${emoji}</div><div class="tag">${esc(label)}</div><div class="remove" onclick="event.stopPropagation();removeItem('${key}')">×</div>`:`<div class="plus">＋</div><div class="label">${esc(label)}</div>`}</div>`}
+function renderSubjectDock(){const dock=document.getElementById('subjectDock');if(state.mode!=='ref'){dock.classList.remove('show');dock.innerHTML='';return}const subject=state.subject?`<div class="subject-pill selected" onclick="openUpload('subject')"><span class="avatar">${state.subject.emoji}</span>${esc(state.subject.name)}</div>`:`<div class="subject-pill add" onclick="openUpload('subject')"><span class="avatar">＋</span>添加主体</div>`;const all=`<div class="subject-pill" onclick="openUpload('subject')"><span class="avatar">▰</span>全部</div>`;dock.innerHTML=subject+all;dock.classList.add('show')}
+function renderUploadRow(){renderSubjectDock();const row=document.getElementById('uploadRow');if(state.mode==='ref'){const refs=state.refs.map((item,i)=>mediaCard({key:`ref-${i}`,label:item.label,emoji:item.emoji,filled:true,type:item.kind})).join('');const add=mediaCard({key:'refAdd',label:'参考素材',filled:false});row.innerHTML=refs+add;return}row.innerHTML=mediaCard({key:'start',label:'首帧',emoji:state.start,filled:!!state.start,type:state.startStatus})+'<div class="arrow">→</div>'+mediaCard({key:'end',label:'尾帧',emoji:state.end,filled:!!state.end,type:state.endStatus})}
+function renderToolbar(info){const toolbar=document.getElementById('toolbar');const feature=state.mode==='ref'?'参考生视频':'视频生成';const frameChip=state.mode==='ref'?'素材参考':info.mode==='start_only'?'首帧':info.mode==='start_end'?'首尾帧':info.mode==='uploading'?'上传中':'首尾帧';toolbar.innerHTML=`<div class="chip primary" onclick="openFeatureMenu(event)">◉ ${feature}⌄</div><div class="chip" onclick="cycleModel()">⬡ ${state.model} <span class="vip">VIP</span></div><div class="chip ${info.mode==='uploading'?'warn':''}" onclick="explainFeature()">▭ ${frameChip}</div><div class="chip">▭ 16:9</div><div class="chip">◴ ${state.mode==='ref'?'8s':'5s'}</div><div class="chip">720p</div>`}
+function render(){state.prompt=document.getElementById('prompt').value;renderUploadRow();const info=calc();const prompt=document.getElementById('prompt');prompt.placeholder=state.mode==='ref'?'Upload reference images or videos to freely combine characters, props, costumes and scenes, and describe their dynamic interactions.':'输入文字，描述你想创作的画面内容、运动方式等。例如：一个3D形象的小男孩，在公园滑滑板。';document.getElementById('hint').innerHTML=`当前状态：<b>${info.label}</b>｜${info.tip}`;renderToolbar(info);document.getElementById('points').textContent=info.cost;const send=document.getElementById('send');send.className='send '+(state.submitting?'submitting':info.ready?'ready':'');send.innerHTML=state.submitting?'<span class="spin"></span>':'↑';document.getElementById('statusRows').innerHTML=[['当前入口',state.mode==='ref'?'参考生视频':'视频生成'],['任务类型',info.task],['素材模式',info.mode],['生成按钮',state.submitting?'提交中':info.ready?'可点击':'未激活'],['参考主体',state.subject?state.subject.name:'无'],['参考素材',state.refs.length?`${state.refs.length} 个`:'无'],['演示重点',state.mode==='ref'?'主体库外置，框内只展示参考素材':'按是否上传首帧自动分流']].map(r=>`<div class="status-row"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}
+function openUpload(key){state.uploadTarget=key;const pop=document.getElementById('uploadPop');const title=document.getElementById('popTitle');const desc=document.getElementById('popDesc');const grid=document.getElementById('sourceGrid');if(key==='subject'){title.textContent='选择主体';desc.textContent='主体库展示在输入框外，选中后回填到外部主体条。';grid.innerHTML=['百合','十七','兔子','菲佣'].map((n,i)=>`<div class="source" onclick="pickSubject('${n}','${['🌸','🐱','🐰','🦊'][i]}')"><strong>${['🌸','🐱','🐰','🦊'][i]} ${n}</strong><span>从主体库回填</span></div>`).join('')}else if(key==='refAdd'||key.startsWith('ref-')){title.textContent='添加参考素材';desc.textContent='点击后添加一个参考素材，占位类型不再拆分。';grid.innerHTML=`<div class="source" onclick="pickRef()"><strong>参考素材</strong><span>添加到参考素材占位</span></div><div class="source" onclick="pickRef()"><strong>素材库选择</strong><span>复用已有素材</span></div>`}else{if(key==='end'&&!state.start){toast('请先上传首帧，再补充尾帧');state.uploadTarget='start'}title.textContent=state.uploadTarget==='start'?'上传首帧':'上传尾帧';desc.textContent=state.uploadTarget==='start'?'上传首帧后，系统自动按图生视频投递。':'尾帧作为结束画面约束，和首帧一起投递。';grid.innerHTML=`<div class="source" onclick="pickFrame()"><strong>本地上传</strong><span>模拟成功上传图片</span></div><div class="source" onclick="pickFrame()"><strong>素材库选择</strong><span>复用已有图片资产</span></div>`}pop.classList.add('show')}
+function pickFrame(){const k=state.uploadTarget;state[k+'Status']='loading';closePop();render();setTimeout(()=>{state[k]=k==='start'?'🧑‍🚀':'🌅';state[k+'Status']='filled';toast((k==='start'?'首帧':'尾帧')+'上传成功');render()},650)}
+function pickSubject(name,emoji){state.subject={name,emoji};closePop();toast('主体已回填到参考生视频');render()}
+function pickRef(){state.refs=[{kind:'reference',label:'参考素材',emoji:'✦'}];closePop();toast('参考素材已添加');render()}
+function removeItem(key){if(key==='start'){state.start=null;state.end=null;state.startStatus='empty';state.endStatus='empty'}else if(key==='end'){state.end=null;state.endStatus='empty'}else if(key.startsWith('ref-')){state.refs.splice(Number(key.split('-')[1]),1)}render()}
+function submitTask(){const info=calc();if(!info.ready){toast(info.tip);return}state.submitting=true;render();setTimeout(()=>{const payload={scene:state.mode==='ref'?'reference_video':'video_generation',task_type:info.task,prompt:state.prompt.trim(),model:state.model,params:{ratio:'16:9',duration:state.mode==='ref'?8:5,quality_type:1,quantity:1},media:{}};if(state.mode==='ref'){if(state.subject)payload.media.subject=state.subject.name;if(state.refs.length)payload.media.references=state.refs.map(i=>i.kind)}else{if(state.start)payload.media.start_image='asset_start';if(state.end)payload.media.end_image='asset_end'}document.getElementById('payloadText').textContent=JSON.stringify(payload,null,2);document.getElementById('payload').classList.add('show');toast('任务已创建：'+info.label);state.submitting=false;state.prompt='';state.start=null;state.end=null;state.subject=null;state.refs=[];state.startStatus='empty';state.endStatus='empty';document.getElementById('prompt').value='';render()},900)}
+function openFeatureMenu(event){event.stopPropagation();closePop();const menu=document.getElementById('featureMenu');menu.classList.toggle('show');menu.querySelectorAll('.feature-item').forEach(item=>item.classList.toggle('active',item.dataset.mode===state.mode))}
+function pickMode(mode){state.mode=mode;state.prompt='';document.getElementById('prompt').value='';document.getElementById('featureMenu').classList.remove('show');closePop();render()}
+function cycleModel(){toast('Demo 中模型保持为 Seedance 2.0 Fast，重点展示输入框交互')}
+function explainFeature(){toast(state.mode==='ref'?'参考生视频：主体库在框外，框内只放参考素材':'视频生成：无图=文生，有首帧=图生')}
+function scenario(type){state.mode=type.startsWith('ref')?'ref':'video';state.prompt='';state.start=null;state.end=null;state.subject=null;state.refs=[];state.startStatus='empty';state.endStatus='empty';state.submitting=false;closePop();document.getElementById('payload').classList.remove('show');const active={videoEmpty:'视频空态',videoStart:'首帧',videoBoth:'首尾帧',refEmpty:'参考空态',refSubject:'选主体',refMedia:'主体+素材',submitting:'提交中',success:'提交成功'}[type];if(type==='videoStart'){state.start='🧑‍🚀';state.startStatus='filled';state.prompt='镜头缓慢推进，人物转身微笑。'}if(type==='videoBoth'){state.start='🧑‍🚀';state.end='🌅';state.startStatus='filled';state.endStatus='filled';state.prompt='从城市街头走向日落海边，运动自然连贯。'}if(type==='refSubject'){state.subject={name:'百合',emoji:'🌸'};state.prompt='让角色在舞台中央旋转起舞，镜头跟随移动。'}if(type==='refMedia'){state.subject={name:'百合',emoji:'🌸'};state.refs=[{kind:'reference',label:'参考素材',emoji:'✦'}];state.prompt='参考素材里的动作与风格，让角色在霓虹街道中跳舞。'}if(type==='submitting'){state.mode='ref';state.subject={name:'百合',emoji:'🌸'};state.refs=[{kind:'reference',label:'参考素材',emoji:'✦'}];state.prompt='保持主体一致，参考素材风格。';state.submitting=true}if(type==='success'){state.mode='ref';document.getElementById('payloadText').textContent=JSON.stringify({scene:'reference_video',task_type:'reference_video',prompt:'保持主体一致，参考素材风格。',model:state.model,params:{ratio:'16:9',duration:8,quality_type:1,quantity:1},media:{subject:'百合',references:['reference']}},null,2);document.getElementById('payload').classList.add('show')}document.getElementById('prompt').value=state.prompt;document.querySelectorAll('.state-bar button').forEach(b=>b.classList.toggle('on',b.textContent.includes(active)));render()}
+function closePop(){document.getElementById('uploadPop').classList.remove('show')}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.remove('show'),2200)}document.addEventListener('click',e=>{if(!e.target.closest('#uploadPop')&&!e.target.closest('.media-card')&&!e.target.closest('.subject-pill'))closePop();if(!e.target.closest('#featureMenu')&&!e.target.closest('.chip.primary'))document.getElementById('featureMenu').classList.remove('show')});scenario('videoEmpty');
+</script>
+
+
+
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    
+    
+  
+    <script data-prd-reviewer="config">
+      window.__PRD_REVIEWER_CONFIG__ = { prdId: 26 };
+    </script>
+    <script data-prd-reviewer="script" src="/js/prd-reviewer.js"></script>
+  </body></html>

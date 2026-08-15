@@ -1,0 +1,6 @@
+.pink .card-art{background:#f5a6bb}.cinema .card-art{background:#20222c;color:#f1ca7c}
+.modal-shell{grid-template-columns:minmax(0,2fr) minmax(280px,.78fr)}
+.is-open .project-card{transform:translate(calc((var(--i) - 1.5) * 136px),-118px) rotate(calc((var(--i) - 1.5) * 12deg))}
+.project-card:hover{transform:translate(calc((var(--i) - 1.5) * 136px),-142px) rotate(0) scale(1.07)}
+.deck-nav{position:absolute;z-index:12;top:43%;width:29px;height:29px;border:1px solid #1d2b3042;border-radius:50%;background:#fff;color:var(--ink);font-size:16px;cursor:pointer;opacity:0;transition:.25s}.folder-area:hover .deck-nav,.is-open .deck-nav{opacity:1}.deck-nav:disabled{opacity:.18;cursor:default}.deck-prev{left:-46px}.deck-next{right:-46px}
+@media(max-width:760px){.modal-shell{grid-template-columns:1fr}.is-open .project-card{transform:translate(calc((var(--i) - 1.5) * 74px),-97px) rotate(calc((var(--i) - 1.5) * 8deg)) scale(.72)}.project-card:hover{transform:translate(calc((var(--i) - 1.5) * 74px),-105px) rotate(0) scale(.75)}.deck-nav{opacity:1}.deck-prev{left:-22px}.deck-next{right:-22px}}

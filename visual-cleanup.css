@@ -1,0 +1,2 @@
+/* Remove decorative glass overlays from card previews and the folder backdrop. */
+.glass-ribbon{display:none!important}.folder-scene .card:before,.folder-scene .card-art:before{display:none}.folder-scene .card-art{box-shadow:none}

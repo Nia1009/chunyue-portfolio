@@ -1,0 +1,2 @@
+.card{transform:translate(calc((var(--i) - var(--center)) * 83px),calc((var(--i) - var(--center)) * 6px)) rotate(calc((var(--i) - var(--center)) * 7deg)) translateZ(10px)}
+@media(max-width:760px){.card{transform:translate(calc((var(--i) - var(--center)) * 48px),calc((var(--i) - var(--center)) * 5px)) rotate(calc((var(--i) - var(--center)) * 7deg)) scale(.74)}}
