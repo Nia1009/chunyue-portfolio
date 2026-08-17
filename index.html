@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="./surface-stickers.css" />
     <link rel="stylesheet" href="./reference-alignment.css" />
     <link rel="stylesheet" href="./deco-refinement.css" />
-    <link rel="stylesheet" href="./public-polish.css?v=hover-fan" />
+    <link rel="stylesheet" href="./public-polish.css?v=project-navigation" />
   </head>
   <body>
     <header class="site-head"><a href="./index.html" class="site-mark">C/</a><p>CHUNYUE'S WORK ARCHIVE</p><span>2026</span></header>
@@ -26,12 +26,12 @@
         <div class="folder-scene" id="folderScene">
           <div class="folder-back"><span>CHUNYUE'S WORK / 06</span><strong>OPEN IDEAS.<br />MAKE THEM REAL.</strong><em>hover to explore</em></div>
           <div class="visual-deck" id="cards" aria-label="项目卡片"></div>
-          <button class="folder-front" id="folderFront" aria-label="展开项目" aria-expanded="false"><b>C/</b><span>CHUNYUE<br /><small>VIBE CODING SELECTED WORKS</small></span><i>↗</i><div class="eyes"><i></i><i></i></div></button>
+          <button class="folder-front" id="folderFront" aria-label="作品文件夹" aria-expanded="false"><b>C/</b><span>CHUNYUE<br /><small>VIBE CODING SELECTED WORKS</small></span><div class="eyes"><i></i><i></i></div></button>
         </div>
         <span class="page-deco deco-star">✦</span><span class="page-deco deco-pink-dot"></span><span class="page-deco deco-green-dot"></span><span class="page-deco deco-squiggle">⌁</span><span class="page-deco deco-smile">◕‿◕</span>
       </section>
     </main>
-    <dialog id="projectDialog" class="project-dialog"><section class="bubble"><button id="dialogClose" class="dialog-close" aria-label="关闭">×</button><div id="preview" class="preview"></div><article class="project-info"><p id="projectNo" class="project-no"></p><p id="projectLabel" class="project-label"></p><h1 id="projectTitle"></h1><p id="projectDesc" class="project-desc"></p><div id="subItems" class="sub-items"></div><a id="openFile" class="open-file" target="_blank" rel="noopener">打开真实文件 <span>↗</span></a></article></section></dialog>
-    <script src="./script.js?v=hover-fan"></script>
+    <dialog id="projectDialog" class="project-dialog"><section class="bubble"><button id="dialogClose" class="dialog-close" aria-label="关闭">×</button><div id="preview" class="preview"></div><article class="project-info"><p id="projectNo" class="project-no"></p><p id="projectLabel" class="project-label"></p><h1 id="projectTitle"></h1><p id="projectDesc" class="project-desc"></p><div id="subItems" class="sub-items"></div><nav class="project-nav" aria-label="项目切换"><button id="projectPrev" aria-label="上一个项目">←</button><span id="projectPosition"></span><button id="projectNext" aria-label="下一个项目">→</button></nav><a id="openFile" class="open-file" target="_blank" rel="noopener">打开完整预览 <span>↗</span></a></article></section></dialog>
+    <script src="./script.js?v=project-navigation"></script>
   </body>
 </html>
